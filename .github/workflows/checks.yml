@@ -99,16 +99,25 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'packages/*/android/*.gradle*', 'pubspec.lock') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-build-${{ hashFiles('android/**/*.gradle*', 'packages/*/android/*.gradle*', 'pubspec.lock') }}-${{ hashFiles('android/app/src/**', 'packages/*/android/src/**') }}
+          restore-keys: gradle-build-${{ hashFiles('android/**/*.gradle*', 'packages/*/android/*.gradle*', 'pubspec.lock') }}-
       # The project asks for 8 GB of memory, more than this machine can spare.
-      - name: Limit the memory of Gradle
-        run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G" >> ~/.gradle/gradle.properties
+      - name: Set up Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G" >> ~/.gradle/gradle.properties
+          echo "org.gradle.caching=true" >> ~/.gradle/gradle.properties
       - name: Build the app
         run: flutter build apk --debug
+      # With --rerun the tests always run. Only the build may come from the cache.
       - name: Test the Kotlin code
         run: |
-          tasks=$(for d in packages/*/android/src/test; do echo ":$(echo "$d" | cut -d/ -f2):testDebugUnitTest"; done)
+          tasks=$(for d in packages/*/android/src/test; do echo ":$(echo "$d" | cut -d/ -f2):testDebugUnitTest --rerun"; done)
           cd android
-          # shellcheck disable=SC2086 # one word for each task
+          # shellcheck disable=SC2086 # the tasks are separate words
           ./gradlew $tasks
       # The build fills the disk. Without this there is no room left to save the caches.
       - name: Make room for the caches
@@ -118,11 +127,21 @@ jobs:
     name: Apple
     runs-on: macos-26
     timeout-minutes: 45
+    # Xcode keeps what it has compiled here. Flutter hands on settings that start with FLUTTER_XCODE_.
+    env:
+      XCODE_CACHE: /tmp/xcode-cache
+      FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: "YES"
+      FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: /tmp/xcode-cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.XCODE_CACHE }}
+          key: xcode-${{ hashFiles('pubspec.lock', '.flutter-version') }}-${{ hashFiles('ios/**', 'macos/**', 'packages/*/darwin/**') }}
+          restore-keys: xcode-${{ hashFiles('pubspec.lock', '.flutter-version') }}-
       - name: Test with the real core library
         run: |
           grep -rl "@TestOn('mac-os')" test | xargs flutter test
@@ -149,4 +168,4 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           flutter build macos --debug --config-only
-          xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -derivedDataPath build/macos-check CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -derivedDataPath build/macos-check CODE_SIGNING_ALLOWED=NO COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="$XCODE_CACHE" -quiet
