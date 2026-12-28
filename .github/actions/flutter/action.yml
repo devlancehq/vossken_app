@@ -1,0 +1,27 @@
+name: Set up Flutter
+description: Installs the Flutter version of this project and gets the packages. Both are cached.
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: |
+        echo "flutter=$(cat .flutter-version)" >> "$GITHUB_OUTPUT"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ runner.temp }}/flutter
+          ~/.pub-cache
+        key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.flutter }}-${{ hashFiles('pubspec.lock') }}
+    - shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.flutter }}
+      run: |
+        if [ ! -x "$RUNNER_TEMP/flutter/bin/flutter" ]; then
+          rm -rf "$RUNNER_TEMP/flutter"
+          git clone --quiet -c advice.detachedHead=false --depth 1 --branch "$VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        fi
+        flutter config --no-analytics >/dev/null
+        flutter pub get --enforce-lockfile
+        flutter gen-l10n

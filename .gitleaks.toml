@@ -1,0 +1,9 @@
+# The default rules, without the made-up values that the tests use.
+title = "Vossken app"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up 2FA secrets in the tests"
+regexes = ['''^(JBSWY3DPEHPK3PXP|KRSXG5CTMVRXEZLU)$''']

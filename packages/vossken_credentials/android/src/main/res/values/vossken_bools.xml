@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Passkey providers need Android 14. -->
+    <bool name="vossken_passkey_provider_enabled">false</bool>
+    <!-- The sheets need Android 11. -->
+    <bool name="vossken_autofill_enabled">false</bool>
+</resources>

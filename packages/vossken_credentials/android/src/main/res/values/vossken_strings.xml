@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vossken_app_name" translatable="false">Vossken</string>
+    <string name="vossken_entry_sign_in">Use a passkey from your vault</string>
+    <string name="vossken_entry_password">Use a password from your vault</string>
+    <string name="vossken_entry_save">Saved encrypted in your vault</string>
+
+    <string name="vossken_unlock_title">Unlock Vossken</string>
+    <string name="vossken_unlock_to_save">Unlock your vault to save the passkey for %1$s.</string>
+    <string name="vossken_unlock_to_sign_in">Unlock your vault to sign in to %1$s with your passkey.</string>
+    <string name="vossken_unlock_to_fill">Unlock your vault to fill in your login for %1$s.</string>
+    <string name="vossken_unlock_to_save_login">Unlock your vault to save your login for %1$s.</string>
+    <string name="vossken_unlock_password">Master password</string>
+    <string name="vossken_unlock_action">Unlock</string>
+    <string name="vossken_unlock_running">Unlocking…</string>
+    <string name="vossken_unlock_with_fingerprint">Unlock with fingerprint</string>
+    <string name="vossken_unlock_with_face">Unlock with face</string>
+    <string name="vossken_unlock_with_biometrics">Unlock with biometrics</string>
+    <string name="vossken_unlock_use_password">Use master password</string>
+    <string name="vossken_unlock_wrong_password">This master password doesn’t open your vault. Try again.</string>
+    <string name="vossken_unlock_not_confirmed">Your identity couldn’t be confirmed. Try again.</string>
+
+    <string name="vossken_fingerprint_works">your fingerprint works</string>
+    <string name="vossken_face_works">your face works</string>
+    <string name="vossken_biometrics_work">biometrics work</string>
+    <!-- The placeholder is one of the three texts above. -->
+    <string name="vossken_after_restart">Your phone restarted. Enter your master password once, then %1$s again.</string>
+    <string name="vossken_password_too_old">Vossken asks for your master password every 14 days. Enter it once, then %1$s again.</string>
+    <string name="vossken_lockout">Too many failed tries. Enter your master password once, then %1$s again.</string>
+    <string name="vossken_password_once">Enter your master password once, then %1$s again.</string>
+    <string name="vossken_biometrics_changed">The fingerprints or face saved on this phone changed. Enter your master password, then turn biometric unlock on again in Vossken’s settings.</string>
+
+    <string name="vossken_save_title">Save passkey</string>
+    <string name="vossken_save_to">Save to</string>
+    <string name="vossken_save_suggested">Suggested</string>
+    <string name="vossken_save_new_item">New item</string>
+    <string name="vossken_save_new_item_text">“%1$s” at the top level of your vault</string>
+    <string name="vossken_save_other_item">Choose another item</string>
+    <string name="vossken_save_note">The passkey is stored encrypted in your vault.</string>
+    <string name="vossken_save_action">Save</string>
+    <string name="vossken_search">Search</string>
+    <string name="vossken_search_none">No items found</string>
+    <string name="vossken_search_more">Search to see more items</string>
+
+    <string name="vossken_replace_title">Replace the passkey?</string>
+    <string name="vossken_replace_text">This item already has a passkey for this account on %1$s. If you replace it, the old one no longer works.</string>
+    <string name="vossken_replace_action">Replace</string>
+
+    <string name="vossken_choose_title">Choose a passkey</string>
+    <string name="vossken_choose_text">For %1$s</string>
+
+    <string name="vossken_fill_title">Fill from Vossken</string>
+    <string name="vossken_fill_search">Search all items</string>
+    <string name="vossken_fill_note">Vossken never fills in anything by itself. You choose a login each time.</string>
+    <string name="vossken_fill_none_title">No logins for %1$s</string>
+    <string name="vossken_fill_none_text">Search all items, or add this website to a login in Vossken.</string>
+    <string name="vossken_fill_none_text_app">Search all items to find the login for this app.</string>
+    <string name="vossken_fill_empty_title">No logins yet</string>
+    <string name="vossken_fill_empty_text">Add your logins in Vossken first. Then you can fill them in here.</string>
+    <string name="vossken_fill_nothing_title">Nothing to fill in</string>
+    <string name="vossken_fill_nothing_text">This item has nothing that fits the fields on this screen.</string>
+    <string name="vossken_fill_app_title">Fill your login into “%1$s”?</string>
+    <string name="vossken_fill_app_text">Vossken can’t confirm that this login belongs to “%1$s” (%2$s). Fake apps can copy a real app’s name. Only fill it in if you trust this app.</string>
+    <string name="vossken_fill_app_text_website">%1$s doesn’t confirm that “%2$s” (%3$s) is its app, or it couldn’t be checked. Fake apps can copy a real app’s name. Only fill it in if you trust this app.</string>
+    <string name="vossken_fill_app_text_saved">This login is linked to “%1$s” (%2$s), but Vossken hasn’t checked the app yet. Fake apps can copy a real app’s name. Only fill it in if you trust this app.</string>
+    <string name="vossken_fill_app_action">Fill anyway</string>
+    <string name="vossken_fill_action">Fill</string>
+    <string name="vossken_fill_remember">Remember this app for this login</string>
+    <string name="vossken_reason_no_website">No website saved · can’t fill here</string>
+    <string name="vossken_reason_website">Saved for %1$s · can’t fill here</string>
+    <string name="vossken_reason_other_website">Saved for another website · can’t fill here</string>
+    <string name="vossken_reason_other_app">Linked to another app · can’t fill here</string>
+    <string name="vossken_reason_no_code">No 2FA code in this item</string>
+
+    <string name="vossken_login_save_title">Save to Vossken?</string>
+    <string name="vossken_login_save_text">%1$s · new login</string>
+    <string name="vossken_login_name">Name</string>
+    <string name="vossken_login_name_missing">Enter a name</string>
+    <string name="vossken_login_username">Username</string>
+    <string name="vossken_login_website">Website</string>
+    <string name="vossken_login_app">Android app</string>
+    <string name="vossken_login_password">Password</string>
+    <string name="vossken_login_hidden">Hidden</string>
+    <string name="vossken_login_note">Saved encrypted at the top level of your vault. You can rename or move it later in Vossken.</string>
+    <string name="vossken_login_note_app">Vossken fills in this login in this app. Add the website in Vossken to use it in your browser too.</string>
+    <string name="vossken_login_update_title">Update “%1$s”?</string>
+    <string name="vossken_login_update_title_many">Update a login?</string>
+    <string name="vossken_login_update_text">You used a different password for %1$s on %2$s.</string>
+    <string name="vossken_login_update_text_none">Your login for %1$s on %2$s has no password yet.</string>
+    <string name="vossken_login_update_note">Only the password changes. Vossken doesn’t keep the old one.</string>
+    <string name="vossken_login_update_note_none">Only the password is added.</string>
+    <string name="vossken_login_update_action">Update</string>
+    <string name="vossken_login_update_running">Updating…</string>
+    <string name="vossken_login_save_new">Save as new item</string>
+    <string name="vossken_login_exists_title">Already in your vault</string>
+    <string name="vossken_login_exists_text">This login is saved in “%1$s”. Nothing needs to change.</string>
+    <string name="vossken_login_saved">Login saved in Vossken</string>
+    <string name="vossken_login_updated">Password updated in Vossken</string>
+
+    <string name="vossken_checking_app">Checking the app…</string>
+    <string name="vossken_app_refused_title">This app can’t use passkeys here</string>
+    <string name="vossken_app_refused_text">%1$s doesn’t list “%2$s” as one of its apps, or it couldn’t be checked. Check your internet connection, or use the website in your browser.</string>
+    <string name="vossken_none_title">No passkey for %1$s</string>
+    <string name="vossken_none_text">Your vault has no passkey that fits. Choose another way to sign in.</string>
+    <string name="vossken_excluded_title">You already have a passkey</string>
+    <string name="vossken_excluded_text">Your vault already holds a passkey for this account on %1$s.</string>
+    <string name="vossken_not_supported_title">This passkey can’t be saved</string>
+    <string name="vossken_not_supported_text">%1$s asks for a kind of passkey that Vossken doesn’t support.</string>
+    <string name="vossken_no_secret_key_title">Open Vossken first</string>
+    <string name="vossken_no_secret_key_text">This phone can’t read your Secret Key. Unlock your vault in Vossken once, then try again.</string>
+    <string name="vossken_changed_title">The item changed</string>
+    <string name="vossken_changed_text">It was changed just now, so nothing was saved. Try again.</string>
+    <string name="vossken_failed_title">That didn’t work</string>
+    <string name="vossken_failed_text">Nothing was saved or sent. Try again.</string>
+
+    <string name="vossken_cancel">Cancel</string>
+    <string name="vossken_back">Back</string>
+    <string name="vossken_close">Close</string>
+</resources>

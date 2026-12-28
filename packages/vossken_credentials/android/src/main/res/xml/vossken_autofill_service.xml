@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browsers ask by themselves. The compatibility mode for old ones would read every page. -->
+<autofill-service xmlns:android="http://schemas.android.com/apk/res/android" />

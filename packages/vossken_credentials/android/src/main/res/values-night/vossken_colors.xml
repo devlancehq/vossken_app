@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same colours as the app's own colour schemes. -->
+    <color name="vossken_primary">#FF7A2E</color>
+    <color name="vossken_on_primary">#2A0F00</color>
+    <color name="vossken_secondary_container">#5A2B12</color>
+    <color name="vossken_on_secondary_container">#FFB68F</color>
+    <color name="vossken_error">#FF6369</color>
+    <color name="vossken_on_error">#2A0508</color>
+    <color name="vossken_surface">#0F0A08</color>
+    <color name="vossken_on_surface">#EDEEF0</color>
+    <color name="vossken_on_surface_variant">#A0A4AB</color>
+    <color name="vossken_row">#241A15</color>
+    <color name="vossken_outline">#6E727A</color>
+    <color name="vossken_outline_variant">#463830</color>
+</resources>

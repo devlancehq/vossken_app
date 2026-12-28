@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+
+// The App Group that holds the vault and shares it with extensions. It has to
+// match the entitlements.
+VOSSKEN_APP_GROUP = group.com.vossken.app

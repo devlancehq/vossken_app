@@ -1,0 +1,41 @@
+# Lint setup taken from Flutter's compass_app architecture sample:
+# flutter/samples analysis_defaults/lib/flutter.yaml plus the extra
+# rules in compass_app/app/analysis_options.yaml.
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  trailing_commas: preserve
+  page_width: 79
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+  exclude:
+    - build/**
+    - lib/l10n/generated/**
+    - android/**
+    - ios/**
+    - macos/**
+
+linter:
+  rules:
+    # From analysis_defaults/lib/flutter.yaml
+    avoid_types_on_closure_parameters: true
+    avoid_void_async: true
+    cancel_subscriptions: true
+    close_sinks: true
+    directives_ordering: true
+    test_types_in_equals: true
+    throw_in_finally: true
+    unawaited_futures: true
+    unnecessary_breaks: true
+    unnecessary_statements: true
+    use_super_parameters: true
+    # From compass_app/app/analysis_options.yaml
+    combinators_ordering: true
+    omit_local_variable_types: true
+    prefer_final_fields: true
+    prefer_final_in_for_each: true
+    prefer_final_locals: true
+    prefer_relative_imports: true

@@ -1,0 +1,97 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No other app can draw over the sheets. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <!-- Android hides other apps. Saving a login has to check the browser,
+         and receiving logins needs Play services. -->
+    <queries>
+        <package android:name="com.android.chrome" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.chrome.beta" />
+        <package android:name="com.google.android.gms" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="org.mozilla.firefox" />
+    </queries>
+
+    <application>
+        <!-- Only the system can bind it. -->
+        <service
+            android:name="com.vossken.credentials.PasskeyProviderService"
+            android:enabled="@bool/vossken_passkey_provider_enabled"
+            android:exported="true"
+            android:label="@string/vossken_app_name"
+            android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.credentials.CredentialProviderService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.credentials.provider"
+                android:resource="@xml/vossken_credential_provider" />
+        </service>
+
+        <service
+            android:name="com.vossken.credentials.LoginAutofillService"
+            android:enabled="@bool/vossken_autofill_enabled"
+            android:exported="true"
+            android:label="@string/vossken_app_name"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.autofill"
+                android:resource="@xml/vossken_autofill_service" />
+        </service>
+
+        <!-- Only started by the service's own pending intents. Their own task
+             affinity keeps them apart from the app's task. -->
+        <activity
+            android:name="com.vossken.credentials.PasskeyCreateActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.vossken.credentials.PasskeyGetActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.vossken.credentials.LoginFillActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.vossken.credentials.PasswordGetActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.vossken.credentials.LoginSaveActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.vossken.credentials.PasswordCreateActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="com.vossken.credentials.sheet"
+            android:theme="@style/Theme.Vossken.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

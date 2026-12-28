@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A sheet over the browser or app that asked. -->
+    <style name="Theme.Vossken.Sheet" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="colorPrimary">@color/vossken_primary</item>
+        <item name="colorOnPrimary">@color/vossken_on_primary</item>
+        <item name="colorSecondaryContainer">@color/vossken_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/vossken_on_secondary_container</item>
+        <item name="colorSurface">@color/vossken_surface</item>
+        <item name="colorSurfaceContainerLow">@color/vossken_surface</item>
+        <item name="colorOnSurface">@color/vossken_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/vossken_on_surface_variant</item>
+        <item name="colorOutline">@color/vossken_outline</item>
+        <item name="colorOutlineVariant">@color/vossken_outline_variant</item>
+        <item name="colorError">@color/vossken_error</item>
+        <item name="colorOnError">@color/vossken_on_error</item>
+    </style>
+</resources>

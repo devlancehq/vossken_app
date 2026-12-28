@@ -1,0 +1,152 @@
+# Runs on every push to alpha and main and on every pull request. It only checks, it never publishes.
+name: Checks
+
+on:
+  push:
+    branches: [alpha, main]
+  pull_request:
+  workflow_call: # used by release.yml
+
+permissions:
+  contents: read
+
+# A newer push replaces a check that is still running for the same branch.
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan all files
+        run: gitleaks dir . --redact --no-banner --verbose
+      # Finds a secret that one commit added and a later one removed again.
+      - name: Scan the new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No earlier commit to compare with."
+            exit 0
+          fi
+          gitleaks git . --log-opts="$BASE..HEAD" --redact --no-banner --verbose
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test testing integration_test packages/*/lib packages/*/test packages/vossken_core/hook packages/vossken_core/tool
+      - name: Analyze
+        run: flutter analyze
+
+  # All tests in three parts at the same time. Tests that need the real core library are marked as
+  # Mac only, so they run in the job "Apple".
+  test:
+    name: Tests (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Test
+        run: flutter test --total-shards 3 --shard-index "$((PART - 1))"
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'packages/*/android/*.gradle*', 'pubspec.lock') }}
+      # The project asks for 8 GB of memory, more than this machine can spare.
+      - name: Limit the memory of Gradle
+        run: mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G" >> ~/.gradle/gradle.properties
+      - name: Build the app
+        run: flutter build apk --debug
+      - name: Test the Kotlin code
+        run: |
+          tasks=$(for d in packages/*/android/src/test; do echo ":$(echo "$d" | cut -d/ -f2):testDebugUnitTest"; done)
+          cd android
+          # shellcheck disable=SC2086 # one word for each task
+          ./gradlew $tasks
+      # The build fills the disk. Without this there is no room left to save the caches.
+      - name: Make room for the caches
+        run: rm -rf build
+
+  apple:
+    name: Apple
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Test with the real core library
+        run: |
+          grep -rl "@TestOn('mac-os')" test | xargs flutter test
+          for p in packages/*/; do (cd "$p" && flutter test); done
+      - name: Download the core library for the Swift tests
+        run: |
+          lock=packages/vossken_core/libvossken.lock
+          file=libvossken-macos-arm64.dylib
+          mkdir -p "$RUNNER_TEMP/core"
+          cd "$RUNNER_TEMP/core"
+          curl -fsSL --retry 3 -O "https://github.com/devlancehq/vossken_core/releases/download/$(jq -r .release "$GITHUB_WORKSPACE/$lock")/$file"
+          echo "$(jq -r --arg file "$file" '.files[$file]' "$GITHUB_WORKSPACE/$lock")  $file" | shasum -a 256 -c -
+          echo "VOSSKEN_CORE_DIR=$PWD" >> "$GITHUB_ENV"
+      - name: Test the Swift code
+        run: |
+          git ls-files 'packages/*Package.swift' | xargs grep -l testTarget | while read -r file; do
+            (cd "$(dirname "$file")" && swift test </dev/null)
+          done
+      # These two also run after a failed test, so one run shows every problem.
+      - name: Build for iPhone
+        if: ${{ !cancelled() }}
+        run: flutter build ios --debug --no-codesign
+      - name: Build for Mac
+        if: ${{ !cancelled() }}
+        run: |
+          flutter build macos --debug --config-only
+          xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -derivedDataPath build/macos-check CODE_SIGNING_ALLOWED=NO -quiet

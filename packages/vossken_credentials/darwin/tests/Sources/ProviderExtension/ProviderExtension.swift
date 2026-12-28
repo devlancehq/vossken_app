@@ -1,0 +1,1 @@
+../../../vossken_credentials/Sources/vossken_credentials/ProviderExtension.swift
