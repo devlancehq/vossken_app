@@ -232,6 +232,31 @@ scripts/app-version.sh v1.2.0-beta.1
 | `name` | `1.2.0` | Apple allows only three numbers |
 | `number` | `10200301` | The stores want a higher number for every new version |
 
+### Publish a release
+
+Only the owners of Vossken can create a version tag. The tag starts everything else:
+
+```sh
+git switch alpha
+git pull
+git tag v1.2.0-beta.1
+git push origin v1.2.0-beta.1
+```
+
+| Step | What happens |
+|---|---|
+| 1. Tag | A tag like `v1.2.0-beta.1` must be on `alpha`, a tag like `v1.2.0` on `main` |
+| 2. Checks | All checks run again |
+| 3. Approval | GitHub waits until one of us approves the release |
+| 4. Android | The app goes to the internal testers on Google Play. We bring a release to everyone by hand in Play Console |
+| 5. iPhone | The app goes to TestFlight. We send a release to Apple's review in App Store Connect |
+| 6. GitHub | A draft with the Android app that Google signed. We look at it and publish it by hand |
+
+The workflow is in `.github/workflows/release.yml`. The keys are stored in the GitHub environment `release`, never in
+the code.
+
+The next two parts explain how to build the same files on your own computer.
+
 ### Sign a release for Android
 
 Only the people who publish Vossken need this. Without a key, `flutter run --release` uses the debug key, and

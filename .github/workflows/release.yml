@@ -1,0 +1,146 @@
+# Runs only for version tags and brings the app to Google Play and TestFlight.
+#   v1.2.0         a release, the commit must be on main
+#   v1.2.0-beta.1  a pre-release, the commit must be on alpha
+#
+# Nobody outside gets a new version without a person: the environment "release" waits for an approval, and a release
+# for everyone starts by hand in Play Console and App Store Connect.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: tag
+        run: |
+          ./scripts/check-tag.sh "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          ./scripts/app-version.sh "$GITHUB_REF_NAME"
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/checks.yml
+
+  android:
+    name: Google Play
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # signs in to Google without a stored key
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Build and sign the app
+        env:
+          UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          umask 077
+          trap 'rm -f android/key.properties "$RUNNER_TEMP/upload.jks"' EXIT
+          base64 --decode <<<"$UPLOAD_KEY" > "$RUNNER_TEMP/upload.jks"
+          # A backslash has a special meaning in this file.
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\n' \
+            "$RUNNER_TEMP/upload.jks" "${UPLOAD_KEY_PASSWORD//\\/\\\\}" > android/key.properties
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G" >> ~/.gradle/gradle.properties
+          scripts/build-android.sh "$GITHUB_REF_NAME"
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Upload to Google Play
+        env:
+          PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: scripts/upload-android.py "$GITHUB_REF_NAME" build/app/outputs/bundle/release/app-release.aab "Vossken-$GITHUB_REF_NAME.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: Vossken-*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: TestFlight
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Prepare the signing
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROFILE_APP: ${{ secrets.APPLE_PROFILE_APP }}
+          APPLE_PROFILE_AUTOFILL: ${{ secrets.APPLE_PROFILE_AUTOFILL }}
+        run: |
+          options=$(scripts/import-apple-signing.sh)
+          echo "EXPORT_OPTIONS=$options" >> "$GITHUB_ENV"
+      - name: Build and sign the app
+        run: scripts/build-ios.sh "$GITHUB_REF_NAME"
+      - name: Upload to TestFlight
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          umask 077
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys"
+          trap 'rm -rf "$API_PRIVATE_KEYS_DIR"' EXIT
+          mkdir "$API_PRIVATE_KEYS_DIR"
+          printf '%s\n' "$KEY" > "$API_PRIVATE_KEYS_DIR/AuthKey_$KEY_ID.p8"
+          # The key belongs to a user who can only reach this app. Apple's team keys reach every app.
+          xcrun altool --upload-app -f build/ios/ipa/*.ipa -t ios \
+            --api-key "$KEY_ID" --api-key-subject user --api-issuer "$ISSUER_ID"
+
+  github:
+    name: Draft on GitHub
+    needs: [version, android, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # creates the draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android
+          path: dist
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          (cd dist && sha256sum -- *.apk > SHA256SUMS)
+          args=(--draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          if [ "$PRERELEASE" = true ]; then args+=(--prerelease --latest=false); fi
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" dist/*

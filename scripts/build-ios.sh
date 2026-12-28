@@ -13,8 +13,19 @@ version=$(sed -n 's/^version=//p' <<<"$versions")
 name=$(sed -n 's/^name=//p' <<<"$versions")
 number=$(sed -n 's/^number=//p' <<<"$versions")
 
-flutter build ipa --release --export-options-plist=ios/ExportOptions.plist \
+# The build itself needs no certificate. Only the export at the end signs the app for the App Store.
+flutter build ipa --release --no-codesign \
 	--build-name="$name" --build-number="$number" --dart-define=VOSSKEN_VERSION="$version"
+
+# The export takes the entitlements from the app in the archive, so they have to be in there already.
+app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
+codesign --force --sign - --entitlements ios/AutoFill/AutoFill.entitlements "$app"/PlugIns/*.appex
+codesign --force --sign - --entitlements ios/Runner/Runner.entitlements "$app"
+
+rm -rf build/ios/ipa
+options=(-exportOptionsPlist ios/ExportOptions.plist -allowProvisioningUpdates)
+if [ -n "${EXPORT_OPTIONS:-}" ]; then options=(-exportOptionsPlist "$EXPORT_OPTIONS"); fi
+xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportPath build/ios/ipa "${options[@]}"
 
 # Xcode can write a letter like "ä" in the team name differently than the certificate does. The app then looks
 # signed, but App Store Connect refuses it.
