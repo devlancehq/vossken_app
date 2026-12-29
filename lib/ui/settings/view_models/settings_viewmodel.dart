@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../config/privacy_policy.dart';
 import '../../../data/repositories/auto_lock/auto_lock_repository.dart';
 import '../../../data/repositories/biometric/biometric_repository.dart';
 import '../../../data/repositories/clipboard/clipboard_repository.dart';
 import '../../../data/repositories/credentials/credentials_repository.dart';
+import '../../../data/repositories/link/link_repository.dart';
 import '../../../data/repositories/screen_protection/screen_protection_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../data/repositories/settings/settings_repository.dart';
@@ -30,6 +32,7 @@ class SettingsViewModel extends ChangeNotifier {
     required this._biometricRepository,
     required this._syncRepository,
     required this._credentialsRepository,
+    required this._linkRepository,
   }) {
     lock = Command0(_sessionRepository.lock);
     turnOffBiometrics = Command0(_biometricRepository.disable);
@@ -37,6 +40,9 @@ class SettingsViewModel extends ChangeNotifier {
     setAutoLock = Command1(_setAutoLock);
     setClipboardExpiry = Command1(_setClipboardExpiry);
     setBlockScreenshots = Command1(_setBlockScreenshots);
+    openPrivacyPolicy = Command0(
+      () => _linkRepository.open(privacyPolicyLink),
+    );
     _settingsRepository.addListener(notifyListeners);
     _screenProtectionRepository.addListener(notifyListeners);
     _biometricRepository.addListener(notifyListeners);
@@ -52,6 +58,7 @@ class SettingsViewModel extends ChangeNotifier {
   final BiometricRepository _biometricRepository;
   final SyncRepository _syncRepository;
   final CredentialsRepository _credentialsRepository;
+  final LinkRepository _linkRepository;
 
   /// The router leaves the settings as soon as the vault is locked.
   late final Command0<void> lock;
@@ -61,6 +68,9 @@ class SettingsViewModel extends ChangeNotifier {
   late final Command1<void, ClipboardExpiry> setClipboardExpiry;
   late final Command1<void, bool> setBlockScreenshots;
 
+  /// Opens it in the browser.
+  late final Command0<void> openPrivacyPolicy;
+
   late final List<Command<void>> commands = [
     lock,
     turnOffBiometrics,
@@ -68,6 +78,7 @@ class SettingsViewModel extends ChangeNotifier {
     setAutoLock,
     setClipboardExpiry,
     setBlockScreenshots,
+    openPrivacyPolicy,
   ];
 
   BiometricKind get biometricKind => _biometricRepository.support.kind;

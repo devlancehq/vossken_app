@@ -691,6 +691,7 @@ void main() {
     await pump(tester);
     for (final title in [
       if (isIos()) 'APPEARANCE' else 'Appearance',
+      'Privacy policy',
       'Open-source licenses',
       'Lock vault now',
     ]) {
@@ -755,6 +756,26 @@ void main() {
     expect(find.text('The file couldn’t be saved.'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 10));
   });
+
+  testWidgets('opens the privacy policy in the browser', variant: platforms, (
+    tester,
+  ) async {
+    final fakes = await pump(tester);
+    await tap(tester, find.text('Privacy policy'));
+    expect(fakes.links.opened, [Uri.parse('https://vossken.com/privacy')]);
+  });
+
+  testWidgets(
+    'tells when the privacy policy can’t be opened',
+    variant: platforms,
+    (tester) async {
+      final fakes = await pump(tester);
+      fakes.links.failOpen = true;
+      await tap(tester, find.text('Privacy policy'));
+      expect(find.text('The link couldn’t be opened.'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+    },
+  );
 
   testWidgets('shows the licenses', variant: platforms, (tester) async {
     await pump(tester);

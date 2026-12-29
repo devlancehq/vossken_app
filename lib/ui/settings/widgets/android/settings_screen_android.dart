@@ -239,6 +239,13 @@ class SettingsScreenAndroid extends StatelessWidget {
                     subtitle: Text(l10n.settingsVersion(appVersion)),
                   ),
                   ListTile(
+                    leading: const GroupedListIcon(Icons.shield_outlined),
+                    title: Text(l10n.settingsPrivacyPolicy),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () =>
+                        unawaited(viewModel.openPrivacyPolicy.execute()),
+                  ),
+                  ListTile(
                     leading: const GroupedListIcon(Icons.description_outlined),
                     title: Text(l10n.settingsLicenses),
                     trailing: const Icon(Icons.chevron_right),

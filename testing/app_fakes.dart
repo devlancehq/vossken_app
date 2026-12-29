@@ -295,10 +295,13 @@ class AppFakes {
     biometricRepository: biometrics,
     syncRepository: sync,
     credentialsRepository: credentials,
+    linkRepository: links,
   );
 
-  CreateVaultViewModel createVault() =>
-      CreateVaultViewModel(vaultSetupUseCase: vaultSetup);
+  CreateVaultViewModel createVault() => CreateVaultViewModel(
+    vaultSetupUseCase: vaultSetup,
+    linkRepository: links,
+  );
 
   EmergencyKitViewModel emergencyKit() => EmergencyKitViewModel(
     secretKeyReadUseCase: _secretKeyRead,
