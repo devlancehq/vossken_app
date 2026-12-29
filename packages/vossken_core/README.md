@@ -91,7 +91,7 @@ Do this when there is a new release of the core.
    `include/` and updates `libvossken.lock`:
 
    ```bash
-   dart tool/update_lock.dart v0.1.0-beta.1
+   dart tool/update_lock.dart v1.0.0
    ```
 
 2. Did the header change? Then create the bindings again and commit
