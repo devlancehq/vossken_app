@@ -17,11 +17,6 @@
   <a href="#for-developers">For developers</a>
 </p>
 
-> [!WARNING]
-> Vossken is still being built. It isn't in the app stores yet, and no outside
-> expert has checked its security so far. Please don't use it for your real
-> passwords yet.
-
 This page starts simple and goes deeper step by step. Stop reading wherever you
 like. You don't need any technical knowledge for the first half.
 
