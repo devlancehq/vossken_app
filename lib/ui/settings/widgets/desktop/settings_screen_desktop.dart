@@ -244,6 +244,13 @@ class SettingsScreenDesktop extends StatelessWidget {
                       details: l10n.settingsVersion(appVersion),
                     ),
                     GroupedRowDesktop(
+                      icon: LucideIcons.shield,
+                      title: l10n.settingsPrivacyPolicy,
+                      trailing: const Icon(LucideIcons.externalLink, size: 16),
+                      onPressed: () =>
+                          unawaited(viewModel.openPrivacyPolicy.execute()),
+                    ),
+                    GroupedRowDesktop(
                       icon: LucideIcons.fileText,
                       title: l10n.settingsLicenses,
                       trailing: chevron,

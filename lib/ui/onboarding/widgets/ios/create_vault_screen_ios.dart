@@ -15,6 +15,7 @@ import '../../../core/ui/ios/password_field_ios.dart';
 import '../../../core/ui/ios/section_caption_ios.dart';
 import '../../../core/ui/password_strength_meter.dart';
 import '../../view_models/create_vault_viewmodel.dart';
+import '../privacy_note.dart';
 
 class CreateVaultScreenIos extends StatefulWidget {
   const CreateVaultScreenIos({super.key, required this.viewModel});
@@ -53,119 +54,147 @@ class _CreateVaultScreenIosState extends State<CreateVaultScreenIos> {
         command: viewModel.create,
         onOk: (context, _) => context.go(Routes.emergencyKit),
         onError: showErrorIos,
-        child: PopScope(
-          canPop: !viewModel.create.running,
-          child: CupertinoPageScaffold(
-            backgroundColor: CupertinoColors.systemGroupedBackground,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: AbsorbPointer(
-                    absorbing: viewModel.create.running,
-                    child: CustomScrollView(
-                      slivers: [
-                        CupertinoSliverNavigationBar(
-                          largeTitle: Text(l10n.createVaultNavTitle),
-                        ),
-                        SliverSafeArea(
-                          top: false,
-                          bottom: false,
-                          sliver: SliverList.list(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  0,
-                                ),
-                                child: Text(
-                                  l10n.createVaultSubtitle,
-                                  style: text.subheadline.copyWith(
-                                    color: IosTheme.supportingText.resolveFrom(
-                                      context,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              CupertinoListSection.insetGrouped(
-                                margin: _fieldMargin,
-                                header: SectionCaptionIos(
-                                  l10n.createVaultPasswordLabel.toUpperCase(),
-                                ),
-                                children: [
-                                  PasswordFieldIos(
-                                    label: l10n.createVaultPasswordLabel,
-                                    autofocus: true,
-                                    obscured: viewModel.obscurePassword,
-                                    onToggleObscured:
-                                        viewModel.toggleObscurePassword,
-                                    onChanged: viewModel.setPassword,
-                                    textInputAction: TextInputAction.next,
-                                    onEditingComplete:
-                                        _repeatFocus.requestFocus,
-                                  ),
-                                ],
-                              ),
-                              if (viewModel.strength != PasswordStrength.none)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 32,
-                                  ),
-                                  child: PasswordStrengthMeter(
-                                    strength: viewModel.strength,
-                                    style: IosTheme.strengthMeterStyle(
-                                      context,
-                                    ),
-                                  ),
-                                ),
-                              // Keeps the field's state when the meter above comes
-                              // and goes.
-                              CupertinoListSection.insetGrouped(
-                                key: const ValueKey('repeat'),
-                                margin: _fieldMargin,
-                                header: SectionCaptionIos(
-                                  l10n.createVaultRepeatLabel.toUpperCase(),
-                                ),
-                                footer: viewModel.repeatMismatch
-                                    ? SectionCaptionIos(
-                                        l10n.createVaultMismatch,
-                                        color: CupertinoColors.systemRed
-                                            .resolveFrom(
-                                              context,
-                                            ),
-                                      )
-                                    : null,
-                                children: [
-                                  PasswordFieldIos(
-                                    label: l10n.createVaultRepeatLabel,
-                                    focusNode: _repeatFocus,
-                                    obscured: viewModel.obscureRepeat,
-                                    onToggleObscured:
-                                        viewModel.toggleObscureRepeat,
-                                    onChanged: viewModel.setRepeat,
-                                    textInputAction: TextInputAction.done,
-                                  ),
-                                ],
-                              ),
-                            ],
+        child: CommandListener(
+          command: viewModel.openPrivacyPolicy,
+          onError: showErrorIos,
+          child: PopScope(
+            canPop: !viewModel.create.running,
+            child: CupertinoPageScaffold(
+              backgroundColor: CupertinoColors.systemGroupedBackground,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: AbsorbPointer(
+                      absorbing: viewModel.create.running,
+                      child: CustomScrollView(
+                        slivers: [
+                          CupertinoSliverNavigationBar(
+                            largeTitle: Text(l10n.createVaultNavTitle),
                           ),
-                        ),
-                      ],
+                          SliverSafeArea(
+                            top: false,
+                            bottom: false,
+                            sliver: SliverList.list(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    0,
+                                  ),
+                                  child: Text(
+                                    l10n.createVaultSubtitle,
+                                    style: text.subheadline.copyWith(
+                                      color: IosTheme.supportingText
+                                          .resolveFrom(
+                                            context,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                                CupertinoListSection.insetGrouped(
+                                  margin: _fieldMargin,
+                                  header: SectionCaptionIos(
+                                    l10n.createVaultPasswordLabel
+                                        .toUpperCase(),
+                                  ),
+                                  children: [
+                                    PasswordFieldIos(
+                                      label: l10n.createVaultPasswordLabel,
+                                      autofocus: true,
+                                      obscured: viewModel.obscurePassword,
+                                      onToggleObscured:
+                                          viewModel.toggleObscurePassword,
+                                      onChanged: viewModel.setPassword,
+                                      textInputAction: TextInputAction.next,
+                                      onEditingComplete:
+                                          _repeatFocus.requestFocus,
+                                    ),
+                                  ],
+                                ),
+                                if (viewModel.strength !=
+                                    PasswordStrength.none)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 32,
+                                    ),
+                                    child: PasswordStrengthMeter(
+                                      strength: viewModel.strength,
+                                      style: IosTheme.strengthMeterStyle(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                // Keeps the field's state when the meter above comes
+                                // and goes.
+                                CupertinoListSection.insetGrouped(
+                                  key: const ValueKey('repeat'),
+                                  margin: _fieldMargin,
+                                  header: SectionCaptionIos(
+                                    l10n.createVaultRepeatLabel.toUpperCase(),
+                                  ),
+                                  footer: viewModel.repeatMismatch
+                                      ? SectionCaptionIos(
+                                          l10n.createVaultMismatch,
+                                          color: CupertinoColors.systemRed
+                                              .resolveFrom(
+                                                context,
+                                              ),
+                                        )
+                                      : null,
+                                  children: [
+                                    PasswordFieldIos(
+                                      label: l10n.createVaultRepeatLabel,
+                                      focusNode: _repeatFocus,
+                                      obscured: viewModel.obscureRepeat,
+                                      onToggleObscured:
+                                          viewModel.toggleObscureRepeat,
+                                      onChanged: viewModel.setRepeat,
+                                      textInputAction: TextInputAction.done,
+                                    ),
+                                  ],
+                                ),
+                                PrivacyNote(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    32,
+                                    8,
+                                    32,
+                                    16,
+                                  ),
+                                  style: text.footnote.copyWith(
+                                    color: CupertinoColors.secondaryLabel
+                                        .resolveFrom(
+                                          context,
+                                        ),
+                                  ),
+                                  linkColor: CupertinoTheme.of(
+                                    context,
+                                  ).primaryColor,
+                                  onPressed: () => unawaited(
+                                    viewModel.openPrivacyPolicy.execute(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                BottomBarIos(
-                  child: ActionButtonIos(
-                    onPressed: viewModel.canCreate && !viewModel.create.running
-                        ? _create
-                        : null,
-                    busy: viewModel.create.running,
-                    label: l10n.createVaultAction,
+                  BottomBarIos(
+                    child: ActionButtonIos(
+                      onPressed:
+                          viewModel.canCreate && !viewModel.create.running
+                          ? _create
+                          : null,
+                      busy: viewModel.create.running,
+                      label: l10n.createVaultAction,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

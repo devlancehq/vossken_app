@@ -201,6 +201,20 @@ class SettingsScreenIos extends StatelessWidget {
                           subtitle: l10n.settingsVersion(appVersion),
                         ),
                         IconListTileIos(
+                          icon: CupertinoIcons.shield,
+                          title: l10n.settingsPrivacyPolicy,
+                          subtitle: null,
+                          trailing: Icon(
+                            CupertinoIcons.arrow_up_right_square,
+                            size: 18,
+                            color: CupertinoColors.systemGrey2.resolveFrom(
+                              context,
+                            ),
+                          ),
+                          onTap: () =>
+                              unawaited(viewModel.openPrivacyPolicy.execute()),
+                        ),
+                        IconListTileIos(
                           icon: CupertinoIcons.doc_text,
                           title: l10n.settingsLicenses,
                           subtitle: null,

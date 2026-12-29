@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../config/privacy_policy.dart';
+import '../../../data/repositories/link/link_repository.dart';
 import '../../../domain/models/password_strength/estimate_strength.dart';
 import '../../../domain/models/password_strength/password_strength.dart';
 import '../../../domain/use_cases/vault/vault_setup_use_case.dart';
@@ -9,14 +11,24 @@ import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
 class CreateVaultViewModel extends ChangeNotifier {
-  CreateVaultViewModel({required this._vaultSetupUseCase}) {
+  CreateVaultViewModel({
+    required this._vaultSetupUseCase,
+    required this._linkRepository,
+  }) {
     create = Command0(_create);
+    openPrivacyPolicy = Command0(
+      () => _linkRepository.open(privacyPolicyLink),
+    );
   }
 
   final VaultSetupUseCase _vaultSetupUseCase;
+  final LinkRepository _linkRepository;
 
   /// Creates the vault and leaves it unlocked. Slow.
   late final Command0<void> create;
+
+  /// Opens it in the browser.
+  late final Command0<void> openPrivacyPolicy;
 
   String _password = '';
   String _repeat = '';
@@ -62,6 +74,7 @@ class CreateVaultViewModel extends ChangeNotifier {
   @override
   void dispose() {
     create.dispose();
+    openPrivacyPolicy.dispose();
     super.dispose();
   }
 

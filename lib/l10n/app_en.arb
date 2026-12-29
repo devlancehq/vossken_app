@@ -75,6 +75,12 @@
   "createVaultPasswordLabel": "Master password",
   "createVaultRepeatLabel": "Repeat master password",
   "createVaultMismatch": "Passwords don’t match",
+  "createVaultPrivacy": "Our {link} explains how we handle your data.",
+  "@createVaultPrivacy": {
+    "description": "The link is createVaultPrivacyLink.",
+    "placeholders": { "link": { "type": "String" } }
+  },
+  "createVaultPrivacyLink": "privacy\u00a0policy",
   "createVaultAction": "Create vault",
 
   "emergencyKitAppBarTitle": "Emergency Kit",
@@ -1136,6 +1142,7 @@
   "settingsAbout": "About",
   "settingsVersion": "Version {version} · by Devlance",
   "@settingsVersion": { "placeholders": { "version": { "type": "String" } } },
+  "settingsPrivacyPolicy": "Privacy policy",
   "settingsLicenses": "Open-source licenses",
   "settingsLicensesTitleIos": "Licenses",
   "durationSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -57,6 +58,86 @@ void main() {
       expect(find.byType(EmergencyKitScreen), findsOneWidget);
     },
   );
+
+  group('privacy policy', () {
+    final note = find.textContaining('explains how we handle your data');
+    final link = Uri.parse('https://vossken.com/privacy');
+
+    testWidgets(
+      'opens in the browser and keeps the page',
+      variant: platforms,
+      (
+        tester,
+      ) async {
+        final fakes = await open(tester);
+        await tester.enterText(find.byType(EditableText).first, 'sunset fox');
+        await tester.tap(note);
+        await tester.pumpAndSettle();
+        expect(fakes.links.opened, [link]);
+        expect(find.byType(CreateVaultScreen), findsOneWidget);
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText).first)
+              .controller
+              .text,
+          'sunset fox',
+        );
+      },
+    );
+
+    testWidgets('is one link for screen readers', variant: platforms, (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      expect(
+        tester.getSemantics(note),
+        isSemantics(
+          label: 'Our privacy\u00a0policy explains how we handle your data.',
+          isLink: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'opens with the keyboard',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (tester) async {
+        final fakes = await open(tester);
+        Focus.of(tester.element(note)).requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(fakes.links.opened, [link]);
+      },
+    );
+
+    testWidgets('tells when it can’t be opened', variant: platforms, (
+      tester,
+    ) async {
+      final fakes = await open(tester);
+      fakes.links.failOpen = true;
+      await tester.tap(note);
+      await tester.pumpAndSettle();
+      expect(find.text('The link couldn’t be opened.'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+    });
+
+    testWidgets('fits with large text', variant: platforms, (tester) async {
+      await open(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        note,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   testWidgets('goes back to Welcome', variant: platforms, (tester) async {
     await open(tester);

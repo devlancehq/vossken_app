@@ -100,8 +100,10 @@ GoRouter router(SessionRepository session) => GoRouter(
         GoRoute(
           path: Routes.createVaultRelative,
           builder: (context, state) => ChangeNotifierProvider(
-            create: (context) =>
-                CreateVaultViewModel(vaultSetupUseCase: context.read()),
+            create: (context) => CreateVaultViewModel(
+              vaultSetupUseCase: context.read(),
+              linkRepository: context.read(),
+            ),
             builder: (context, _) =>
                 CreateVaultScreen(viewModel: context.read()),
           ),
@@ -593,6 +595,7 @@ Widget _settings(Widget Function(SettingsViewModel) builder) =>
         biometricRepository: context.read(),
         syncRepository: context.read(),
         credentialsRepository: context.read(),
+        linkRepository: context.read(),
       ),
       builder: (context, _) => builder(context.read()),
     );
