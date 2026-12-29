@@ -84,7 +84,7 @@ jobs:
           retention-days: 7
 
   ios:
-    name: TestFlight
+    name: TestFlight for iPhone
     needs: checks
     runs-on: macos-26
     timeout-minutes: 60
@@ -101,7 +101,7 @@ jobs:
           APPLE_PROFILE_APP: ${{ secrets.APPLE_PROFILE_APP }}
           APPLE_PROFILE_AUTOFILL: ${{ secrets.APPLE_PROFILE_AUTOFILL }}
         run: |
-          options=$(scripts/import-apple-signing.sh)
+          options=$(scripts/import-apple-signing.sh ios)
           echo "EXPORT_OPTIONS=$options" >> "$GITHUB_ENV"
       - name: Build and sign the app
         run: scripts/build-ios.sh "$GITHUB_REF_NAME"
@@ -110,19 +110,42 @@ jobs:
           KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+        run: scripts/upload-testflight.sh ios build/ios/ipa/*.ipa
+
+  macos:
+    name: TestFlight for Mac
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Prepare the signing
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_INSTALLER_CERTIFICATE: ${{ secrets.APPLE_INSTALLER_CERTIFICATE }}
+          APPLE_INSTALLER_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_INSTALLER_CERTIFICATE_PASSWORD }}
+          APPLE_PROFILE_APP: ${{ secrets.APPLE_PROFILE_MAC_APP }}
+          APPLE_PROFILE_AUTOFILL: ${{ secrets.APPLE_PROFILE_MAC_AUTOFILL }}
         run: |
-          umask 077
-          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys"
-          trap 'rm -rf "$API_PRIVATE_KEYS_DIR"' EXIT
-          mkdir "$API_PRIVATE_KEYS_DIR"
-          printf '%s\n' "$KEY" > "$API_PRIVATE_KEYS_DIR/AuthKey_$KEY_ID.p8"
-          # The key belongs to a user who can only reach this app. Apple's team keys reach every app.
-          xcrun altool --upload-app -f build/ios/ipa/*.ipa -t ios \
-            --api-key "$KEY_ID" --api-key-subject user --api-issuer "$ISSUER_ID"
+          options=$(scripts/import-apple-signing.sh macos)
+          echo "EXPORT_OPTIONS=$options" >> "$GITHUB_ENV"
+      - name: Build and sign the app
+        run: scripts/build-macos.sh "$GITHUB_REF_NAME"
+      - name: Upload to TestFlight
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+        run: scripts/upload-testflight.sh macos build/macos/pkg/*.pkg
 
   github:
     name: Draft on GitHub
-    needs: [version, android, ios]
+    needs: [version, android, ios, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
