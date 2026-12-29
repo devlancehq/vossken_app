@@ -32,6 +32,7 @@
 		491C025A2B18679D3C29DC00 /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B437E58342AB562BFACA67D /* Geist-Medium.ttf */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		8C1A0F6F2F0A3B0100D0A001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8C1A0F6E2F0A3B0100D0A001 /* AppIcon.icon */; };
+		A1C0DE000000000000000F01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1C0DE000000000000000F02 /* PrivacyInfo.xcprivacy */; };
 		A76117479F0F728AC37FEAB1 /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9E19C23BC57527FDE13E518F /* Geist-SemiBold.ttf */; };
 		EEB150A08382B2AB1FCF6CD0 /* AutoFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7534DDBD96672867743EF102 /* AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F87074E407BBA2F63B41665F /* CredentialProviderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5392826DFBC0E294979DEDB /* CredentialProviderViewController.swift */; };
@@ -115,6 +116,7 @@
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		7B437E58342AB562BFACA67D /* Geist-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Geist-Medium.ttf"; path = "../../assets/fonts/Geist-Medium.ttf"; sourceTree = "<group>"; };
 		8C1A0F6E2F0A3B0100D0A001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = AppIcon.icon; path = Runner/AppIcon.icon; sourceTree = "<group>"; };
+		A1C0DE000000000000000F02 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Runner/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		9E19C23BC57527FDE13E518F /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Geist-SemiBold.ttf"; path = "../../assets/fonts/Geist-SemiBold.ttf"; sourceTree = "<group>"; };
 		B5392826DFBC0E294979DEDB /* CredentialProviderViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CredentialProviderViewController.swift; sourceTree = "<group>"; };
@@ -194,6 +196,7 @@
 			children = (
 				33CC10F22044A3C60003C045 /* Assets.xcassets */,
 				8C1A0F6E2F0A3B0100D0A001 /* AppIcon.icon */,
+				A1C0DE000000000000000F02 /* PrivacyInfo.xcprivacy */,
 				33CC10F42044A3C60003C045 /* MainMenu.xib */,
 				33CC10F72044A3C60003C045 /* Info.plist */,
 			);
@@ -377,6 +380,7 @@
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				8C1A0F6F2F0A3B0100D0A001 /* AppIcon.icon in Resources */,
+				A1C0DE000000000000000F01 /* PrivacyInfo.xcprivacy in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -249,7 +249,7 @@ git push origin v1.2.0-beta.1
 | 2. Checks | All checks run again |
 | 3. Approval | GitHub waits until one of us approves the release |
 | 4. Android | The app goes to the internal testers on Google Play. We bring a release to everyone by hand in Play Console |
-| 5. iPhone | The app goes to TestFlight. We send a release to Apple's review in App Store Connect |
+| 5. iPhone and Mac | Both apps go to TestFlight. We send a release to Apple's review in App Store Connect |
 | 6. GitHub | A draft with the Android app that Google signed. We look at it and publish it by hand |
 
 The workflow is in `.github/workflows/release.yml`. The keys are stored in the GitHub environment `release`, never in
@@ -290,8 +290,19 @@ scripts/build-ios.sh v1.2.0-beta.1
 
 The finished file is in `build/ios/ipa`. This uploads nothing.
 
-Does your change use a new system function that Apple wants a reason for? Then add it to
-`ios/Runner/PrivacyInfo.xcprivacy`, and only with a reason that is true.
+Does your change use a new system function that Apple wants a reason for? Then add it to `PrivacyInfo.xcprivacy` in
+`ios/Runner` and `macos/Runner`, and only with a reason that is true.
+
+### Build a release for Mac
+
+You need the same two things as for the iPhone, and one more: a **Mac Installer Distribution** certificate. You create it
+in the same place in Xcode.
+
+```sh
+scripts/build-macos.sh v1.2.0-beta.1
+```
+
+The finished installer is in `build/macos/pkg`. This uploads nothing.
 
 ## Handle secrets with care
 
