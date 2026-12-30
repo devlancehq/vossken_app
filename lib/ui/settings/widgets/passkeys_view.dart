@@ -46,9 +46,13 @@ class _PasskeysViewState extends State<PasskeysView> {
   Widget build(BuildContext context) => CommandListener<void>(
     command: widget.viewModel.openSystemSettings,
     onError: widget.onError,
-    child: ListenableBuilder(
-      listenable: widget.viewModel,
-      builder: (context, _) => widget.builder(context),
+    child: CommandListener<void>(
+      command: widget.viewModel.setSuggestAccounts,
+      onError: widget.onError,
+      child: ListenableBuilder(
+        listenable: widget.viewModel,
+        builder: (context, _) => widget.builder(context),
+      ),
     ),
   );
 }

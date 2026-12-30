@@ -319,6 +319,46 @@ class CredentialsHostApi {
     );
   }
 
+  /// Tells the system which accounts it may suggest, in place of those it knew:
+  /// the core's answer as JSON. Only works while the user has this app turned on
+  /// as a provider.
+  Future<void> shareAccounts(Uint8List accounts) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.shareAccounts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[accounts],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// The system forgets all accounts.
+  Future<void> forgetAccounts() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.forgetAccounts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// Whether other apps can send their passwords straight to this one.
   Future<bool> canReceive() async {
     final pigeonVar_channelName =

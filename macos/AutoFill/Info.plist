@@ -36,6 +36,8 @@
 			<dict>
 				<key>ProvidesPasswords</key>
 				<true/>
+				<key>ProvidesOneTimeCodes</key>
+				<true/>
 				<key>ProvidesPasskeys</key>
 				<true/>
 				<key>SupportsCredentialExchange</key>

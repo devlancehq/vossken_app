@@ -65,6 +65,10 @@ class SettingsRepositoryFake extends Fake
       _update(settings.copyWith(clipboardExpiry: expiry));
 
   @override
+  Future<Result<void>> setSuggestAccounts({required bool enabled}) =>
+      _update(settings.copyWith(suggestAccounts: enabled));
+
+  @override
   Future<Result<void>> setLastBackup(DateTime time) =>
       _update(settings.copyWith(lastBackup: time.toUtc()));
 

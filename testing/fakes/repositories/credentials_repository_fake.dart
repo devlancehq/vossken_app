@@ -34,6 +34,18 @@ class CredentialsRepositoryFake extends CredentialsRepository {
         : const Result.error(AppException(AppError.systemSettingsUnavailable));
   }
 
+  bool suggestAccounts = false;
+  AppError? failSuggest;
+
+  @override
+  Future<Result<void>> setSuggestAccounts({required bool enabled}) async {
+    if (failSuggest case final error?) {
+      return Result.error(AppException(error));
+    }
+    suggestAccounts = enabled;
+    return const Result.ok(null);
+  }
+
   @override
   Future<Result<DateTime?>> passkeyLastUsed(
     String itemId,

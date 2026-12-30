@@ -279,6 +279,10 @@ abstract interface class VosskenCore {
 
   Future<Json> credCandidates(VaultHandle vault, Json request);
 
+  /// The names of all logins and passkeys, for the system's own list of
+  /// accounts. Without hidden values.
+  Future<Json> credIdentities(VaultHandle vault);
+
   Future<Json> credFill(VaultHandle vault, Json request);
 
   Future<Json> passkeyCreate(VaultHandle vault, Json request);

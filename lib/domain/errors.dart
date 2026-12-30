@@ -81,6 +81,10 @@ enum AppError {
   transferFailed,
   linkNotOpened,
   systemSettingsUnavailable,
+
+  /// The system didn't take the list of accounts, or didn't empty it.
+  suggestionsNotTurnedOn,
+  suggestionsNotTurnedOff,
 }
 
 final class AppException implements Exception {

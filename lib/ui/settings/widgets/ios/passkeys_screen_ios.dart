@@ -32,6 +32,7 @@ class PasskeysScreenIos extends StatelessWidget {
     final l10n = context.l10n;
     final vossken = context.vosskenIos;
     final isOn = viewModel.isOn;
+    final suggests = viewModel.suggestAccounts;
     final isTooOld = viewModel.isSystemTooOld;
     final openSettings = viewModel.openSystemSettings.execute;
     return CupertinoPageScaffold(
@@ -110,19 +111,41 @@ class PasskeysScreenIos extends StatelessWidget {
                           ),
                         ],
                       )
-                    else if (isOn)
+                    else if (isOn) ...[
+                      TitledListIos(
+                        title: l10n.autofillSuggestions,
+                        note: l10n.autofillSuggestNoteIos,
+                        children: [
+                          MergeSemantics(
+                            child: IconListTileIos(
+                              icon: CupertinoIcons.list_number,
+                              title: l10n.autofillSuggest,
+                              subtitle: l10n.autofillSuggestText,
+                              trailing: CupertinoSwitch(
+                                value: suggests,
+                                onChanged:
+                                    viewModel.setSuggestAccounts.execute,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       TitledListIos(
                         title: l10n.passkeysUse,
                         children: [
                           IconListTileIos(
                             icon: CupertinoIcons.square_arrow_right,
                             title: l10n.autofillUse,
-                            subtitle: l10n.autofillUseTextIos,
+                            subtitle: suggests
+                                ? l10n.autofillSuggestedLoginIos
+                                : l10n.autofillUseTextIos,
                           ),
                           IconListTileIos(
                             icon: CupertinoIcons.timer,
                             title: l10n.autofillUseCode,
-                            subtitle: l10n.autofillUseCodeTextIos,
+                            subtitle: suggests
+                                ? l10n.autofillSuggestedCodeIos
+                                : l10n.autofillUseCodeTextIos,
                           ),
                           IconListTileIos(
                             icon: CupertinoIcons.square_arrow_down,
@@ -137,11 +160,13 @@ class PasskeysScreenIos extends StatelessWidget {
                           IconListTileIos(
                             icon: ItemIcon.passkey.ios,
                             title: l10n.autofillUsePasskey,
-                            subtitle: l10n.passkeysUseSignInTextApple,
+                            subtitle: suggests
+                                ? l10n.autofillSuggestedPasskeyIos
+                                : l10n.passkeysUseSignInTextApple,
                           ),
                         ],
-                      )
-                    else
+                      ),
+                    ] else
                       TitledListIos(
                         title: l10n.passkeysHow,
                         dividerInset: 60,

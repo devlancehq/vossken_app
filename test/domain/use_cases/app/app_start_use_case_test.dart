@@ -13,6 +13,7 @@ import '../../../../testing/fakes/repositories/auto_lock_repository_fake.dart';
 import '../../../../testing/fakes/repositories/backup_repository_fake.dart';
 import '../../../../testing/fakes/repositories/biometric_repository_fake.dart';
 import '../../../../testing/fakes/repositories/clipboard_repository_fake.dart';
+import '../../../../testing/fakes/repositories/credentials_repository_fake.dart';
 import '../../../../testing/fakes/repositories/emergency_kit_repository_fake.dart';
 import '../../../../testing/fakes/repositories/key_file_repository_fake.dart';
 import '../../../../testing/fakes/repositories/screen_protection_repository_fake.dart';
@@ -28,6 +29,7 @@ void main() {
   late AutoLockRepositoryFake autoLock;
   late ClipboardRepositoryFake clipboard;
   late ScreenProtectionRepositoryFake screen;
+  late CredentialsRepositoryFake credentials;
   late AppStartUseCase useCase;
 
   setUp(() {
@@ -38,6 +40,7 @@ void main() {
     autoLock = AutoLockRepositoryFake();
     clipboard = ClipboardRepositoryFake();
     screen = ScreenProtectionRepositoryFake();
+    credentials = CredentialsRepositoryFake();
     useCase = AppStartUseCase(
       settingsRepository: settings,
       screenProtectionRepository: screen,
@@ -46,6 +49,7 @@ void main() {
         autoLockRepository: autoLock,
         clipboardRepository: clipboard,
         screenProtectionRepository: screen,
+        credentialsRepository: credentials,
       ),
       backupRepository: BackupRepositoryFake(session, log: log),
       emergencyKitRepository: EmergencyKitRepositoryFake(log: log),
@@ -63,6 +67,7 @@ void main() {
     settings.settings = const Settings(
       autoLock: AutoLock.tenMinutes,
       clipboardExpiry: ClipboardExpiry.twoMinutes,
+      suggestAccounts: true,
     );
     session.state = VaultState.locked;
     final result = await useCase.start();
@@ -70,6 +75,7 @@ void main() {
     expect(autoLock.timeout, const Duration(minutes: 10));
     expect(clipboard.expiry, const Duration(minutes: 2));
     expect(screen.isAppWide, isTrue);
+    expect(credentials.suggestAccounts, isTrue);
     expect(
       log,
       containsAll(['deleteTemporaryFiles', 'deleteKits', 'deleteKeyFiles']),

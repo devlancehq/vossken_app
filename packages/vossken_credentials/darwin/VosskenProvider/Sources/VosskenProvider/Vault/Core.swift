@@ -32,6 +32,8 @@ protocol Core: AnyObject {
   func unlock(_ handle: Int64, password: Data, secretKey: Data) throws
   func unlock(_ handle: Int64, masterKey: Data, secretKey: Data) throws
   func call(_ request: CoreRequest, _ handle: Int64, _ json: Data) throws -> Data
+  /// The names of all logins and passkeys, without hidden values.
+  func identities(_ handle: Int64) throws -> Data
   func biometricRules(_ json: Data) throws -> Data
   func lock(_ handle: Int64)
   func close(_ handle: Int64)
@@ -150,6 +152,10 @@ final class LibVossken: Core {
   func call(_ request: CoreRequest, _ handle: Int64, _ json: Data) throws -> Data {
     let call = try function(request.rawValue, JSONCall.self)
     return try withCopy(of: json) { try answer(call(handle, $0, $1)) }
+  }
+
+  func identities(_ handle: Int64) throws -> Data {
+    try answer(function("vossken_cred_identities", HandleCall.self)(handle))
   }
 
   func biometricRules(_ json: Data) throws -> Data {

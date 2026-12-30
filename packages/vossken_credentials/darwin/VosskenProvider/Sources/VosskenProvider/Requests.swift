@@ -43,6 +43,8 @@ struct FillRequest: Equatable {
   let kind: Kind
   /// Opened from the menu of a text field, which gets the answer as plain text.
   var insertsText = false
+  /// The item that the user picked from the system's suggestions.
+  var itemId: String?
 }
 
 struct SaveLoginRequest: Equatable {

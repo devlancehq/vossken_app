@@ -1,7 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shadcn_ui/shadcn_ui.dart' show ShadSwitch;
+import 'package:vossken_app/domain/errors.dart';
 import 'package:vossken_app/domain/models/credentials/provider_status.dart';
 import 'package:vossken_app/domain/models/vault/vault_state.dart';
 import 'package:vossken_app/main.dart';
@@ -111,6 +114,69 @@ void main() {
       TargetPlatform.macOS,
     }),
   );
+
+  const apple = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  });
+  final toggle = find.byWidgetPredicate(
+    (widget) => widget is CupertinoSwitch || widget is ShadSwitch,
+  );
+  bool isToggleOn(WidgetTester tester) => switch (tester.widget(toggle)) {
+    CupertinoSwitch(:final value) => value,
+    ShadSwitch(:final value) => value,
+    _ => fail('No switch'),
+  };
+
+  testWidgets('suggests accounts only after turning it on', (tester) async {
+    final fakes = await pump(tester, on);
+    await open(tester);
+    expect(isToggleOn(tester), isFalse);
+    expect(find.textContaining('never shared'), findsOneWidget);
+    expect(find.textContaining('the suggested account'), findsNothing);
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(isToggleOn(tester), isTrue);
+    expect(fakes.credentials.suggestAccounts, isTrue);
+    expect(fakes.settings.settings.suggestAccounts, isTrue);
+    expect(find.textContaining('the suggested account'), findsWidgets);
+    expect(find.text('Fill in a 2FA code'), findsOneWidget);
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(fakes.credentials.suggestAccounts, isFalse);
+    expect(fakes.settings.settings.suggestAccounts, isFalse);
+  }, variant: apple);
+
+  testWidgets('says when the accounts can’t be suggested', (tester) async {
+    final fakes = await pump(tester, on);
+    fakes.credentials.failSuggest = AppError.suggestionsNotTurnedOn;
+    await open(tester);
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('couldn’t be suggested'), findsOneWidget);
+    expect(isToggleOn(tester), isFalse);
+    expect(fakes.settings.settings.suggestAccounts, isFalse);
+  }, variant: apple);
+
+  testWidgets('has no suggestions while it is off', (tester) async {
+    await pump(tester, off);
+    await open(tester);
+    expect(toggle, findsNothing);
+    expect(find.text('Suggestions'), findsNothing);
+  }, variant: platforms);
+
+  testWidgets('has no suggestions on Android', (tester) async {
+    await pump(tester, on);
+    await open(tester);
+    expect(find.text('Suggestions'), findsNothing);
+    expect(find.text('Suggest my accounts'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('says when the system settings can’t be opened', (
     tester,

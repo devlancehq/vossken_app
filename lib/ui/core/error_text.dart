@@ -24,6 +24,10 @@ String errorText(AppLocalizations l10n, Exception error) => switch (error) {
   AppException(error: AppError.biometricChanged) => l10n.errorBiometricChanged,
   AppException(error: AppError.biometricFailed) => l10n.errorBiometricFailed,
   AppException(error: AppError.linkNotOpened) => l10n.errorLink,
+  AppException(error: AppError.suggestionsNotTurnedOn) =>
+    l10n.errorSuggestionsOn,
+  AppException(error: AppError.suggestionsNotTurnedOff) =>
+    l10n.errorSuggestionsOff,
   AppException(error: AppError.clipboardFailed) => l10n.errorClipboard,
   AppException(error: AppError.filePickerUnavailable) => l10n.errorFilePicker,
   AppException(error: AppError.fileFailed || AppError.pdfFailed) =>

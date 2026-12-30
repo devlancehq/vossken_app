@@ -123,6 +123,11 @@ external ffi.Pointer<ffi.Char> vossken_cred_fill(
   int reqLen,
 );
 
+@ffi.Native<ffi.Pointer<ffi.Char> Function(ffi.Int64)>()
+external ffi.Pointer<ffi.Char> vossken_cred_identities(
+  int h,
+);
+
 @ffi.Native<
   ffi.Pointer<ffi.Char> Function(ffi.Int64, ffi.Pointer<ffi.Uint8>, ffi.Size)
 >()

@@ -7,7 +7,7 @@ import AuthenticationServices
 import Foundation
 
 /// Reads whether the user turned on the app's AutoFill extension and opens the
-/// settings for it. Never writes to the system's identity store.
+/// settings for it. Shares the list of accounts with the system.
 public class VosskenCredentialsPlugin: NSObject, FlutterPlugin, CredentialsHostApi {
   public static func register(with registrar: FlutterPluginRegistrar) {
     #if os(iOS)
@@ -56,6 +56,44 @@ public class VosskenCredentialsPlugin: NSObject, FlutterPlugin, CredentialsHostA
       throw Self.unavailable
     }
   }
+
+  func shareAccounts(accounts: FlutterStandardTypedData) async throws {
+    guard #available(iOS 17.0, macOS 14.0, *), await isEnabled,
+      let list = try? JSONDecoder().decode(AccountList.self, from: accounts.data)
+    else { throw Self.unavailable }
+    try await share(list)
+  }
+
+  func forgetAccounts() async throws {
+    // The system uses no list of an extension that is off.
+    guard #available(iOS 17.0, macOS 14.0, *), await isEnabled else { return }
+    try await share(.empty)
+  }
+
+  private var isEnabled: Bool {
+    get async {
+      guard Self.provider() != nil else { return false }
+      return await ASCredentialIdentityStore.shared.state().isEnabled
+    }
+  }
+
+  @available(iOS 17.0, macOS 14.0, *)
+  private func share(_ list: AccountList) async throws {
+    #if os(iOS)
+      await Self.waitForForeground()
+    #endif
+    do { try await list.share() } catch { throw Self.unavailable }
+  }
+
+  #if os(iOS)
+    /// The system refuses changes from an app in the background.
+    @MainActor
+    private static func waitForForeground() async {
+      guard UIApplication.shared.applicationState == .background else { return }
+      let foreground = NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification)
+      for await _ in foreground { return }
+    }
+  #endif
 
   func canReceive() throws -> Bool {
     guard #available(iOS 26.0, macOS 26.0, *) else { return false }

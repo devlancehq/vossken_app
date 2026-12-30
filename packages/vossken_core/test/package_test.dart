@@ -32,7 +32,7 @@ void main() {
       'lib/src/ffi/libvossken.g.dart',
       RegExp(r'external \S+ (vossken_\w+)\('),
     );
-    expect(header, hasLength(71));
+    expect(header, hasLength(72));
     expect(bound, header);
   });
 }

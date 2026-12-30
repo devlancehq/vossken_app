@@ -55,6 +55,7 @@ void main() {
     blockScreenshots: false,
     autoLock: AutoLock.never,
     clipboardExpiry: ClipboardExpiry.oneMinute,
+    suggestAccounts: true,
     lastBackup: DateTime.utc(2026, 12, 25, 12),
   );
 
@@ -66,6 +67,7 @@ void main() {
       repository.setBlockScreenshots(enabled: changed.blockScreenshots),
       repository.setAutoLock(changed.autoLock),
       repository.setClipboardExpiry(changed.clipboardExpiry),
+      repository.setSuggestAccounts(enabled: changed.suggestAccounts),
       repository.setLastBackup(changed.lastBackup!.toLocal()),
     ]);
     expect(results, everyElement(isA<Ok<void>>()));
@@ -101,6 +103,9 @@ void main() {
       {...good, 'autoLock': 'oneDay'},
       {...good, 'clipboardExpiry': 'oneDay'},
       {...good, 'generator': null},
+      {...good, 'suggestAccounts': null},
+      {...good, 'suggestAccounts': false},
+      {...good, 'suggestAccounts': 1},
       {...good, 'lastBackup': null},
       {...good, 'lastBackup': 1},
       {...good, 'lastBackup': 'yesterday'},
@@ -121,7 +126,8 @@ void main() {
         'generator': {...generator, 'words': '7'},
       },
       for (final key in good.keys)
-        if (key != 'lastBackup') {...good}..remove(key),
+        if (key != 'lastBackup' && key != 'suggestAccounts')
+          {...good}..remove(key),
       for (final key in generator.keys)
         {
           ...good,
@@ -140,6 +146,20 @@ void main() {
 
     file.writeAsStringSync(jsonEncode(good));
     expect((await load()).settings, changed);
+  });
+
+  test('accounts are only suggested after asking for it', () async {
+    expect(const Settings().suggestAccounts, isFalse);
+    final repository = await load();
+    await repository.setSuggestAccounts(enabled: true);
+    // The AutoFill extension reads this key.
+    expect(
+      jsonDecode(file.readAsStringSync()),
+      containsPair('suggestAccounts', true),
+    );
+    await repository.setSuggestAccounts(enabled: false);
+    expect(file.readAsStringSync(), isNot(contains('suggestAccounts')));
+    expect((await load()).settings, const Settings());
   });
 
   test('settings without a backup are read', () async {

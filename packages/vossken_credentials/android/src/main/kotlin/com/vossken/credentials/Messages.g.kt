@@ -340,6 +340,14 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
 interface CredentialsHostApi {
   suspend fun status(): StatusMessage
   suspend fun openSystemSettings()
+  /**
+   * Tells the system which accounts it may suggest, in place of those it knew:
+   * the core's answer as JSON. Only works while the user has this app turned on
+   * as a provider.
+   */
+  suspend fun shareAccounts(accounts: ByteArray)
+  /** The system forgets all accounts. */
+  suspend fun forgetAccounts()
   /** Whether other apps can send their passwords straight to this one. */
   fun canReceive(): Boolean
   /** Such as 18.6. */
@@ -385,6 +393,44 @@ interface CredentialsHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.openSystemSettings()
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.shareAccounts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val accountsArg = args[0] as ByteArray
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.shareAccounts(accountsArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.forgetAccounts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.forgetAccounts()
                 listOf(null)
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)

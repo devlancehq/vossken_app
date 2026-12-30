@@ -146,6 +146,7 @@ extern char* vossken_list_conflicts(int64_t h);
 extern char* vossken_get_conflict(int64_t h, char* copyID);
 extern char* vossken_resolve_conflict(int64_t h, char* copyID, char* copyRev, char* itemRev, char* keep);
 extern char* vossken_cred_candidates(int64_t h, uint8_t* req, size_t reqLen);
+extern char* vossken_cred_identities(int64_t h);
 extern char* vossken_cred_fill(int64_t h, uint8_t* req, size_t reqLen);
 extern char* vossken_cred_save_matches(int64_t h, uint8_t* req, size_t reqLen);
 extern char* vossken_cred_save(int64_t h, uint8_t* req, size_t reqLen);

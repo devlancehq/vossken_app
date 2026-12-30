@@ -4,21 +4,24 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../themes/desktop_theme.dart';
 import '../letters_or_icon.dart';
 
-/// [GroupedRowDesktop]s in a card, with an optional title above.
+/// [GroupedRowDesktop]s in a card, with an optional title above and note below.
 class GroupedListDesktop extends StatelessWidget {
   const GroupedListDesktop({
     super.key,
     this.title,
     required this.children,
+    this.note,
   });
 
   final String? title;
   final List<Widget> children;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
     final colors = ShadTheme.of(context).colorScheme;
     final title = this.title;
+    final note = this.note;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -49,6 +52,8 @@ class GroupedListDesktop extends StatelessWidget {
             ],
           ),
         ),
+        if (note != null)
+          Text(note, style: DesktopTheme.captionStyle(context)),
       ],
     );
   }

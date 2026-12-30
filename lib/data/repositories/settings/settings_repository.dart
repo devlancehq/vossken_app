@@ -28,6 +28,8 @@ abstract class SettingsRepository extends ChangeNotifier {
 
   Future<Result<void>> setClipboardExpiry(ClipboardExpiry expiry);
 
+  Future<Result<void>> setSuggestAccounts({required bool enabled});
+
   Future<Result<void>> setLastBackup(DateTime time);
 
   /// Back to the defaults. Deletes the saved settings.

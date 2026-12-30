@@ -568,6 +568,10 @@ final class FfiVosskenCore implements VosskenCore {
   );
 
   @override
+  Future<Json> credIdentities(VaultHandle vault) =>
+      _fast((a) => vossken_cred_identities(vault.id));
+
+  @override
   Future<Json> credFill(VaultHandle vault, Json request) => withSecrets(
     [jsonBytes(request)],
     (b) => _fast((a) => vossken_cred_fill(vault.id, b[0].ptr, b[0].length)),

@@ -190,6 +190,7 @@ List<SingleChildWidget> providersLocal({required VosskenCore core}) => [
   ),
   ChangeNotifierProvider<CredentialsRepository>(
     create: (context) => CredentialsRepositoryLocal(
+      session: context.read(),
       credentials: context.read(),
       fileService: context.read(),
       vaultPathService: context.read(),
@@ -226,6 +227,7 @@ List<SingleChildWidget> providersLocal({required VosskenCore core}) => [
       autoLockRepository: context.read(),
       clipboardRepository: context.read(),
       screenProtectionRepository: context.read(),
+      credentialsRepository: context.read(),
     ),
   ),
   Provider(

@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 
 import 'src/messages.g.dart';
 
-/// The system screen for choosing a provider couldn't be opened.
+/// The system refused what was asked of it.
 class CredentialsException implements Exception {
   const CredentialsException();
 
@@ -108,13 +108,16 @@ class VosskenCredentials {
 
   /// Opens the system screen where the user chooses a provider. Throws a
   /// [CredentialsException] if there is none or the app isn't supported.
-  Future<void> openSystemSettings() async {
-    try {
-      await _api.openSystemSettings();
-    } on PlatformException {
-      throw const CredentialsException();
-    }
-  }
+  Future<void> openSystemSettings() => _orThrow(_api.openSystemSettings);
+
+  /// Tells the system which accounts it may suggest, in place of those it knew:
+  /// the core's answer as JSON. Throws a [CredentialsException] if the user
+  /// hasn't chosen this app, or if the system has no such list.
+  Future<void> shareAccounts(Uint8List accounts) =>
+      _orThrow(() => _api.shareAccounts(accounts));
+
+  /// The system forgets all accounts. Throws a [CredentialsException].
+  Future<void> forgetAccounts() => _orThrow(_api.forgetAccounts);
 
   /// Whether other apps can send their passwords straight to this one.
   Future<bool> canReceive() => _orElse(_api.canReceive, false);
@@ -139,6 +142,14 @@ class VosskenCredentials {
       );
     } on PlatformException catch (e) {
       throw ReceiveException(noSender: e.code == 'noSender');
+    }
+  }
+
+  static Future<void> _orThrow(Future<void> Function() call) async {
+    try {
+      await call();
+    } on PlatformException {
+      throw const CredentialsException();
     }
   }
 

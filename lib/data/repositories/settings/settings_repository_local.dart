@@ -70,6 +70,10 @@ class SettingsRepositoryLocal extends SettingsRepository {
       _update(_settings.copyWith(clipboardExpiry: expiry));
 
   @override
+  Future<Result<void>> setSuggestAccounts({required bool enabled}) =>
+      _update(_settings.copyWith(suggestAccounts: enabled));
+
+  @override
   Future<Result<void>> setLastBackup(DateTime time) =>
       _update(_settings.copyWith(lastBackup: time.toUtc()));
 
@@ -120,6 +124,8 @@ class SettingsRepositoryLocal extends SettingsRepository {
     'blockScreenshots': settings.blockScreenshots,
     'autoLock': settings.autoLock.name,
     'clipboardExpiry': settings.clipboardExpiry.name,
+    // Only when it is on, so files from before this setting stay valid.
+    if (settings.suggestAccounts) 'suggestAccounts': true,
     'lastBackup': ?settings.lastBackup?.toIso8601String(),
   };
 
@@ -141,7 +147,12 @@ class SettingsRepositoryLocal extends SettingsRepository {
           'autoLock': final String autoLock,
           'clipboardExpiry': final String clipboardExpiry,
         }
-        when json.length == (json.containsKey('lastBackup') ? 8 : 7)) {
+        when json.length ==
+            7 +
+                (json.containsKey('lastBackup') ? 1 : 0) +
+                (json.containsKey('suggestAccounts') ? 1 : 0)) {
+      final suggestAccounts = json.containsKey('suggestAccounts');
+      if (suggestAccounts && json['suggestAccounts'] != true) return null;
       final DateTime? lastBackup;
       switch (json['lastBackup']) {
         case null when !json.containsKey('lastBackup'):
@@ -173,6 +184,7 @@ class SettingsRepositoryLocal extends SettingsRepository {
           blockScreenshots: blockScreenshots,
           autoLock: autoLock,
           clipboardExpiry: clipboardExpiry,
+          suggestAccounts: suggestAccounts,
           lastBackup: lastBackup,
         );
       }

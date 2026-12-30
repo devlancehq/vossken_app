@@ -30,6 +30,7 @@ class PasskeysScreenDesktop extends StatelessWidget {
   Widget _page(BuildContext context) {
     final l10n = context.l10n;
     final isOn = viewModel.isOn;
+    final suggests = viewModel.suggestAccounts;
     final isTooOld = viewModel.isSystemTooOld;
     final openSettings = viewModel.openSystemSettings.execute;
     return TaskPageDesktop(
@@ -72,19 +73,36 @@ class PasskeysScreenDesktop extends StatelessWidget {
               ),
             ],
           )
-        else if (isOn)
+        else if (isOn) ...[
+          GroupedListDesktop(
+            title: l10n.autofillSuggestions,
+            note: l10n.autofillSuggestNoteMacos,
+            children: [
+              GroupedRowDesktop.toggle(
+                icon: LucideIcons.listChecks,
+                title: l10n.autofillSuggest,
+                details: l10n.autofillSuggestText,
+                value: suggests,
+                onChanged: viewModel.setSuggestAccounts.execute,
+              ),
+            ],
+          ),
           GroupedListDesktop(
             title: l10n.passkeysUse,
             children: [
               GroupedRowDesktop(
                 icon: LucideIcons.logIn,
                 title: l10n.autofillUse,
-                details: l10n.autofillUseTextDesktop,
+                details: suggests
+                    ? l10n.autofillSuggestedLoginMacos
+                    : l10n.autofillUseTextDesktop,
               ),
               GroupedRowDesktop(
                 icon: LucideIcons.timer,
-                title: l10n.autofillCopyCode,
-                details: l10n.autofillCopyCodeText,
+                title: suggests ? l10n.autofillUseCode : l10n.autofillCopyCode,
+                details: suggests
+                    ? l10n.autofillSuggestedCodeMacos
+                    : l10n.autofillCopyCodeText,
               ),
               GroupedRowDesktop(
                 icon: LucideIcons.circlePlus,
@@ -94,11 +112,13 @@ class PasskeysScreenDesktop extends StatelessWidget {
               GroupedRowDesktop(
                 icon: ItemIcon.passkey.desktop,
                 title: l10n.autofillUsePasskey,
-                details: l10n.passkeysUseSignInTextApple,
+                details: suggests
+                    ? l10n.autofillSuggestedPasskeyMacos
+                    : l10n.passkeysUseSignInTextApple,
               ),
             ],
-          )
-        else
+          ),
+        ] else
           GroupedListDesktop(
             title: l10n.passkeysHow,
             children: [

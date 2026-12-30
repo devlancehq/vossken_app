@@ -108,6 +108,7 @@ class AppFakes {
     autoLockRepository: autoLock,
     clipboardRepository: clipboard,
     screenProtectionRepository: screen,
+    credentialsRepository: credentials,
   );
   late final vaultDelete = VaultDeleteUseCase(
     sessionRepository: session,

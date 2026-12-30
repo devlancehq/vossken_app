@@ -92,6 +92,11 @@ class VosskenCredentialsPlugin : FlutterPlugin, ActivityAware, CredentialsHostAp
         throw unavailable()
     }
 
+    /** Android has no such list: it asks the services themselves. */
+    override suspend fun shareAccounts(accounts: ByteArray): Unit = throw unavailable()
+
+    override suspend fun forgetAccounts() = Unit
+
     override fun canReceive(): Boolean = context?.let(CredentialReceiver::isAvailable) == true
 
     override fun systemVersion(): String = Build.VERSION.RELEASE

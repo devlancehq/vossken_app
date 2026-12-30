@@ -31,6 +31,20 @@ class _Api extends Fake implements CredentialsHostApi {
     opened = true;
   }
 
+  Uint8List? accounts;
+
+  @override
+  Future<void> shareAccounts(Uint8List accounts) async {
+    _check();
+    this.accounts = accounts;
+  }
+
+  @override
+  Future<void> forgetAccounts() async {
+    _check();
+    accounts = null;
+  }
+
   @override
   Future<bool> canReceive() async {
     _check();
@@ -95,6 +109,17 @@ void main() {
       credentials.openSystemSettings(),
       throwsA(isA<CredentialsException>()),
     );
+  });
+
+  test('shares and forgets accounts, or says that it did not', () async {
+    await credentials.shareAccounts(Uint8List.fromList([1]));
+    expect(api.accounts, [1]);
+    await credentials.forgetAccounts();
+    expect(api.accounts, isNull);
+    api.fails = true;
+    final fails = throwsA(isA<CredentialsException>());
+    await expectLater(credentials.shareAccounts(Uint8List(0)), fails);
+    await expectLater(credentials.forgetAccounts(), fails);
   });
 
   test('tells whether other apps can send their passwords', () async {

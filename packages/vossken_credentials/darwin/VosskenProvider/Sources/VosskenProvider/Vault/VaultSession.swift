@@ -188,6 +188,17 @@ actor VaultSession {
         attestationObject: try answer.base64url("attestationObject"), prf: try PRFAnswer(answer)))
   }
 
+  /// Keeps the system's list of accounts current after a save, if the user turned
+  /// it on. The app does the same after unlocking, so a failure doesn't matter.
+  func shareAccounts() async {
+    guard unlocked, let settings = try? deviceFile("settings.json"),
+      AccountList.isOn(settings: URL(fileURLWithPath: settings)),
+      let data = try? core.identities(openHandle()),
+      let accounts = try? JSONDecoder().decode(AccountList.self, from: data)
+    else { return }
+    await host.shareAccounts(accounts)
+  }
+
   private func signIn(_ request: SignInRequest) -> [String: Any] {
     ["rpId": request.website, "allow": request.allowed.map(\.base64url)]
   }

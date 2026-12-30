@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:vossken_credentials/vossken_credentials.dart';
 
@@ -14,6 +16,24 @@ class VosskenCredentialsFake implements VosskenCredentials {
 
   @override
   Stream<void> get offers => offered.stream;
+
+  /// What the system knows. Null after it was told to forget everything.
+  Map<String, Object?>? accounts;
+  int shares = 0;
+  bool takesAccounts = true;
+
+  @override
+  Future<void> shareAccounts(Uint8List accounts) async {
+    if (!takesAccounts) throw const CredentialsException();
+    shares++;
+    this.accounts = jsonDecode(utf8.decode(accounts)) as Map<String, Object?>;
+  }
+
+  @override
+  Future<void> forgetAccounts() async {
+    if (!takesAccounts) throw const CredentialsException();
+    accounts = null;
+  }
 
   @override
   Future<bool> canReceive() async => canReceiveValue;

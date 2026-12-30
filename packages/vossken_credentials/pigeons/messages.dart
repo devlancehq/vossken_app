@@ -48,6 +48,16 @@ abstract class CredentialsHostApi {
   @async
   void openSystemSettings();
 
+  /// Tells the system which accounts it may suggest, in place of those it knew:
+  /// the core's answer as JSON. Only works while the user has this app turned on
+  /// as a provider.
+  @async
+  void shareAccounts(Uint8List accounts);
+
+  /// The system forgets all accounts.
+  @async
+  void forgetAccounts();
+
   /// Whether other apps can send their passwords straight to this one.
   bool canReceive();
 

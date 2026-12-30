@@ -71,6 +71,7 @@ void main() {
         autoLockRepository: autoLock,
         clipboardRepository: clipboard,
         screenProtectionRepository: screen,
+        credentialsRepository: CredentialsRepositoryFake(log: log),
       ),
     );
   });

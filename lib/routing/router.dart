@@ -623,8 +623,10 @@ Widget _importForeign(
 );
 
 Widget _passkeys() => ChangeNotifierProvider(
-  create: (context) =>
-      PasskeysViewModel(credentialsRepository: context.read()),
+  create: (context) => PasskeysViewModel(
+    credentialsRepository: context.read(),
+    settingsRepository: context.read(),
+  ),
   builder: (context, _) => PasskeysScreen(viewModel: context.read()),
 );
 

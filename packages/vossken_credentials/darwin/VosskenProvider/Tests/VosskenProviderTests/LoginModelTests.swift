@@ -83,6 +83,47 @@ final class LoginModelTests: XCTestCase {
     XCTAssertEqual(login.code, "", "The code isn’t read for a password")
   }
 
+  func testFillsInTheItemPickedFromTheSuggestions() async throws {
+    let list = await fill("example.com")
+    let mail = try XCTUnwrap(list.suggested.first)
+    _ = await unlocked(.fill(FillRequest(website: "example.com", kind: .login, itemId: mail.id)))
+    XCTAssertEqual(try login().password, "one")
+    _ = await unlocked(.fill(FillRequest(website: "example.com", kind: .code, itemId: mail.id)))
+    XCTAssertEqual(try login().code.count, 6)
+    XCTAssertEqual(answers.count, 2)
+  }
+
+  func testShowsTheItemsWhenThePickedOneNoLongerFits() async throws {
+    let list = await fill("example.com")
+    let mail = try XCTUnwrap(list.suggested.first)
+    let otherSite = await unlocked(.fill(FillRequest(website: "example.org", kind: .login, itemId: mail.id)))
+    XCTAssertEqual(otherSite.step, .fill)
+    let deleted = await unlocked(.fill(FillRequest(website: "example.com", kind: .login, itemId: "gone")))
+    XCTAssertEqual(deleted.step, .fill)
+    XCTAssertEqual(answers, [])
+  }
+
+  func testSharesTheAccountsAfterASaveOnlyIfTurnedOn() async throws {
+    for off: Any? in [nil, false, "true"] {
+      try host.setSuggestAccounts(off)
+      await save("new-\(String(describing: off))", "x").saveLogin()
+    }
+    XCTAssertEqual(host.shared.count, 0)
+
+    try host.setSuggestAccounts(true)
+    await save("dora", "secret-password", website: "example.edu").saveLogin()
+    let shared = try XCTUnwrap(host.shared.first)
+    XCTAssertEqual(host.shared.count, 1)
+    XCTAssertTrue(shared.logins.contains { $0.website == "example.edu" && $0.username == "dora" })
+  }
+
+  func testSharesNothingAfterFillingIn() async throws {
+    try host.setSuggestAccounts(true)
+    let model = await fill("example.com")
+    await model.fill(model.suggested[0])
+    XCTAssertEqual(host.shared.count, 0, "Filling in changes nothing")
+  }
+
   func testShowsWhyOtherItemsDontFit() async throws {
     let model = await fill("example.com")
     model.isSearching = true

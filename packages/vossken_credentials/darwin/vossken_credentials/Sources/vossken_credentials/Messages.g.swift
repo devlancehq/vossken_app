@@ -335,6 +335,12 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 protocol CredentialsHostApi {
   func status() async throws -> StatusMessage
   func openSystemSettings() async throws
+  /// Tells the system which accounts it may suggest, in place of those it knew:
+  /// the core's answer as JSON. Only works while the user has this app turned on
+  /// as a provider.
+  func shareAccounts(accounts: FlutterStandardTypedData) async throws
+  /// The system forgets all accounts.
+  func forgetAccounts() async throws
   /// Whether other apps can send their passwords straight to this one.
   func canReceive() throws -> Bool
   /// Such as 18.6.
@@ -381,6 +387,42 @@ class CredentialsHostApiSetup {
       }
     } else {
       openSystemSettingsChannel.setMessageHandler(nil)
+    }
+    /// Tells the system which accounts it may suggest, in place of those it knew:
+    /// the core's answer as JSON. Only works while the user has this app turned on
+    /// as a provider.
+    let shareAccountsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.shareAccounts\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      shareAccountsChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let accountsArg = args[0] as! FlutterStandardTypedData
+        Task { @MainActor in
+          do {
+            try await api.shareAccounts(accounts: accountsArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      shareAccountsChannel.setMessageHandler(nil)
+    }
+    /// The system forgets all accounts.
+    let forgetAccountsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.forgetAccounts\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      forgetAccountsChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.forgetAccounts()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      forgetAccountsChannel.setMessageHandler(nil)
     }
     /// Whether other apps can send their passwords straight to this one.
     let canReceiveChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vossken_credentials.CredentialsHostApi.canReceive\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

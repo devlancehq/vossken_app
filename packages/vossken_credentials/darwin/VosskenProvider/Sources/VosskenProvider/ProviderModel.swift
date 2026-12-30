@@ -202,8 +202,12 @@ final class ProviderModel: ObservableObject {
   func find() async {
     await run { session in
       switch self.request {
-      case .fill:
+      case .fill(let request):
         guard try await self.loadItems(session) else { return self.fail(.fillRefused) }
+        // The user has chosen already, unless the item changed in the meantime.
+        if let picked = self.suggested.first(where: { $0.id == request.itemId }) {
+          return await self.fill(picked)
+        }
         self.isSearching = self.website.isEmpty
         self.step = .fill
       case .saveLogin(let request):
@@ -320,7 +324,9 @@ final class ProviderModel: ObservableObject {
   private func store(_ request: SaveLoginRequest, username: String, name: String, in target: SaveTarget) async {
     await run { session in
       let status = try await session.save(request, username: username, name: name, in: target)
-      if status == .ok { await self.finish(.savedLogin) } else { self.fail(.loginNotSaved) }
+      guard status == .ok else { return self.fail(.loginNotSaved) }
+      await session.shareAccounts()
+      await self.finish(.savedLogin)
     }
   }
 
@@ -348,7 +354,9 @@ final class ProviderModel: ObservableObject {
     await run { session in
       let result = try await session.create(request, in: target, replace: replacing)
       switch (result.status, result.registration) {
-      case (.ok, let registration?): await self.finish(.created(registration))
+      case (.ok, let registration?):
+        await session.shareAccounts()
+        await self.finish(.created(registration))
       case (.exists, _): self.step = .replace(target, losesData: result.losesData)
       case (.excluded, _): self.fail(.excluded(self.website), .excluded)
       case (.notSupported, _): self.fail(.notSupported(self.website))

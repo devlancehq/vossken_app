@@ -45,6 +45,28 @@ void main() {
     expect((await core.version())['abi'], libvosskenAbi);
   });
 
+  test('lists the names of the logins, without passwords', () async {
+    final (:vault, secretKey: _) = await newVault();
+    await core.addItem(
+      vault,
+      bytes(
+        '{"name":"Mail","fields":['
+        '{"kind":"url","label":"Website","value":"https://example.com"},'
+        '{"kind":"username","label":"Username","value":"anna"},'
+        '{"kind":"password","label":"Password","value":"one"}]}',
+      ),
+    );
+    final names = await core.credIdentities(vault);
+    final login = (names['logins']! as List).single as Map;
+    expect(login..remove('itemId'), {
+      'website': 'example.com',
+      'username': 'anna',
+      'hasPassword': true,
+      'hasTotp': false,
+    });
+    expect(names['passkeys'], isEmpty);
+  });
+
   test('create, lock, unlock; secret inputs are zeroed', () async {
     final pw = bytes(_password);
     final created = await core.create(path('test.vault'), pw);

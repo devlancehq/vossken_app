@@ -1,15 +1,15 @@
 {
   "abi": 1,
-  "release": "v1.1.0-beta.1",
+  "release": "v1.1.0-beta.2",
   "files": {
-    "libvossken-android-arm64-v8a.so": "bd994cdd1fc0e5331a55d83524f362100e15afe4e77b803d08334276148acdef",
-    "libvossken-android-armeabi-v7a.so": "8ab2d71f7009c14be9beb1f2f932eab2661c33e0bf8a3cca75c5083ae756322e",
-    "libvossken-android-x86_64.so": "11bc4e4f8ee66288ad7a338f4f7162a807854b7686e7e1449b4ed8fa1d526b09",
-    "libvossken-ios-arm64.dylib": "9690a8718d3ee0973e33aebf250b570c1c975521b06c5e33a016d994507b6d40",
-    "libvossken-ios-simulator-arm64.dylib": "09e1ecccf0c8fd4d14b06bed17beb9a72cb296dd9550c4d535d9a7976087d166",
-    "libvossken-ios-simulator-x86_64.dylib": "ff94aebacc5e2e2471f03d8b76a7c7450d9f66729ace16e9789c7c71ae3cbcf5",
-    "libvossken-macos-arm64.dylib": "3f78c12617f412b8024a3f70cc4249c1b1011f486d748f04eb2269b4c5816953",
-    "libvossken-macos-x86_64.dylib": "6817f3982d4369b6af9fecc1684ad208a4424a7a93d5e38caab361c94f52a696",
-    "libvossken.h": "bd029573cc045ee6a9d335134bf4ac77b7410aacc3b41f2867378cf9b268202d"
+    "libvossken-android-arm64-v8a.so": "5c62e466ef9dc3a0231b3cc98002ecde1cd1c3e266cc43b66bdd0dae01c3fb92",
+    "libvossken-android-armeabi-v7a.so": "55a2649c6f9f127ab5ae374a9c83e4375f343c43560c3aedec3b71a190f9cbca",
+    "libvossken-android-x86_64.so": "9b04d3e9e5de94b42b5570313500fd01df7e73a27dc6eaaafe6998e43e61e9f0",
+    "libvossken-ios-arm64.dylib": "531330b9d7966742599724276835da297832a3a43acaf9fe4314e0622a21a758",
+    "libvossken-ios-simulator-arm64.dylib": "dc188d23074699a78d2dc68794d4eb2b418fcd2c5d5c0301f6486b0f80a5374f",
+    "libvossken-ios-simulator-x86_64.dylib": "ba9abeddf89308df4f5258fd46e82bf96f7d97379f798d12fc865791512366aa",
+    "libvossken-macos-arm64.dylib": "3e0410ecaab741384f0254b9eb00ced6081b5fd237e0a95bbe8fb0a2f18f39cb",
+    "libvossken-macos-x86_64.dylib": "634231d7e485975b9580e5910ae0ed69beedc8450c18f3355a25e16d6205cf8e",
+    "libvossken.h": "39f98adab7c96052aec3e3c4f85de8006ea740c0e988646f8f6ccfbe3e9b8c61"
   }
 }

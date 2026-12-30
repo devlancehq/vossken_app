@@ -21,6 +21,8 @@ protocol CredentialsHost {
   func bootTimeMillis() -> Int64
   func unlockWithBiometrics(binding: String, reason: String, cancel: String) async -> BiometricOutcome
   func deleteBiometricKey()
+  /// Tells the system which accounts it may suggest.
+  func shareAccounts(_ accounts: AccountList) async
 }
 
 /// Shares the App Group with the app.
@@ -96,4 +98,6 @@ struct AppGroupHost: CredentialsHost {
   func deleteBiometricKey() {
     try? BioVault.deleteAll(account: Self.account, group: group)
   }
+
+  func shareAccounts(_ accounts: AccountList) async { try? await accounts.share() }
 }

@@ -28,6 +28,11 @@ abstract class Settings with _$Settings {
     /// Only used on iOS.
     @Default(ClipboardExpiry.thirtySeconds) ClipboardExpiry clipboardExpiry,
 
+    /// Whether the system gets a list of the vault's websites and usernames, to
+    /// suggest accounts. Only used on iOS and macOS. The AutoFill extension
+    /// reads it too.
+    @Default(false) bool suggestAccounts,
+
     /// When a backup was last exported here, in UTC.
     DateTime? lastBackup,
   }) = _Settings;

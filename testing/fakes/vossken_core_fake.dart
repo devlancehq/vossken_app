@@ -511,6 +511,19 @@ class VosskenCoreFake implements VosskenCore {
 
   // Folders, lists and search.
 
+  /// Only the items' names, as proof of which state of the vault was read.
+  @override
+  Future<Json> credIdentities(VaultHandle vault) async {
+    await _call('credIdentities');
+    return {
+      'logins': [
+        for (final item in _unlocked(vault).records.values.whereType<_Item>())
+          {'itemId': item.id, 'username': item.name},
+      ],
+      'passkeys': <Json>[],
+    };
+  }
+
   @override
   Future<Json> listTree(VaultHandle vault) async {
     await _call('listTree');

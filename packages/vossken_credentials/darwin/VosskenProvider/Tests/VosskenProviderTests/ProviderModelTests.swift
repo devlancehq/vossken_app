@@ -1,3 +1,4 @@
+import AuthenticationServices
 import CryptoKit
 import XCTest
 
@@ -86,6 +87,16 @@ final class ProviderModelTests: XCTestCase {
         for: assertion.authenticatorData + clientDataHash))
     let used = try Data(contentsOf: folder.appendingPathComponent("passkeys-used.json"))
     XCTAssertTrue(String(decoding: used, as: UTF8.self).contains("\"passkeys\":{\""))
+  }
+
+  func testSharesTheAccountsAfterSavingAPasskey() async throws {
+    try host.setSuggestAccounts(true)
+    let registration = try await save(create())
+    let passkey = try XCTUnwrap(host.shared.first?.identities.first as? ASPasskeyCredentialIdentity)
+    XCTAssertEqual(passkey.credentialID, registration.credentialId)
+    XCTAssertEqual(passkey.userHandle, Data("1".utf8))
+    XCTAssertEqual(passkey.userName, "anna")
+    XCTAssertEqual(passkey.relyingPartyIdentifier, "example.com")
   }
 
   func testGivesTheWebsiteTheSameKeysEveryTime() async throws {

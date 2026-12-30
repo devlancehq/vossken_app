@@ -18,7 +18,10 @@ mixin _$Settings {
  AppThemeMode get themeMode; ItemSort get itemSort; PasswordOptions get generator;/// Protects the whole app from screen capture. Screens that show a secret
 /// are always protected.
  bool get blockScreenshots; AutoLock get autoLock;/// Only used on iOS.
- ClipboardExpiry get clipboardExpiry;/// When a backup was last exported here, in UTC.
+ ClipboardExpiry get clipboardExpiry;/// Whether the system gets a list of the vault's websites and usernames, to
+/// suggest accounts. Only used on iOS and macOS. The AutoFill extension
+/// reads it too.
+ bool get suggestAccounts;/// When a backup was last exported here, in UTC.
  DateTime? get lastBackup;
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
@@ -31,20 +34,20 @@ $SettingsCopyWith<Settings> get copyWith => _$SettingsCopyWithImpl<Settings>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Settings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.itemSort, _this.itemSort) || other.itemSort == _this.itemSort)&&(identical(other.generator, _this.generator) || other.generator == _this.generator)&&(identical(other.blockScreenshots, _this.blockScreenshots) || other.blockScreenshots == _this.blockScreenshots)&&(identical(other.autoLock, _this.autoLock) || other.autoLock == _this.autoLock)&&(identical(other.clipboardExpiry, _this.clipboardExpiry) || other.clipboardExpiry == _this.clipboardExpiry)&&(identical(other.lastBackup, _this.lastBackup) || other.lastBackup == _this.lastBackup));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.itemSort, _this.itemSort) || other.itemSort == _this.itemSort)&&(identical(other.generator, _this.generator) || other.generator == _this.generator)&&(identical(other.blockScreenshots, _this.blockScreenshots) || other.blockScreenshots == _this.blockScreenshots)&&(identical(other.autoLock, _this.autoLock) || other.autoLock == _this.autoLock)&&(identical(other.clipboardExpiry, _this.clipboardExpiry) || other.clipboardExpiry == _this.clipboardExpiry)&&(identical(other.suggestAccounts, _this.suggestAccounts) || other.suggestAccounts == _this.suggestAccounts)&&(identical(other.lastBackup, _this.lastBackup) || other.lastBackup == _this.lastBackup));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Settings;
-  return Object.hash(runtimeType,_this.themeMode,_this.itemSort,_this.generator,_this.blockScreenshots,_this.autoLock,_this.clipboardExpiry,_this.lastBackup);
+  return Object.hash(runtimeType,_this.themeMode,_this.itemSort,_this.generator,_this.blockScreenshots,_this.autoLock,_this.clipboardExpiry,_this.suggestAccounts,_this.lastBackup);
 }
 
 @override
 String toString() {
   final _this = this as Settings;
-  return 'Settings(themeMode: ${_this.themeMode}, itemSort: ${_this.itemSort}, generator: ${_this.generator}, blockScreenshots: ${_this.blockScreenshots}, autoLock: ${_this.autoLock}, clipboardExpiry: ${_this.clipboardExpiry}, lastBackup: ${_this.lastBackup})';
+  return 'Settings(themeMode: ${_this.themeMode}, itemSort: ${_this.itemSort}, generator: ${_this.generator}, blockScreenshots: ${_this.blockScreenshots}, autoLock: ${_this.autoLock}, clipboardExpiry: ${_this.clipboardExpiry}, suggestAccounts: ${_this.suggestAccounts}, lastBackup: ${_this.lastBackup})';
 }
 
 
@@ -55,7 +58,7 @@ abstract mixin class $SettingsCopyWith<$Res>  {
   factory $SettingsCopyWith(Settings value, $Res Function(Settings) _then) = _$SettingsCopyWithImpl;
 @useResult
 $Res call({
- AppThemeMode themeMode, ItemSort itemSort, PasswordOptions generator, bool blockScreenshots, AutoLock autoLock, ClipboardExpiry clipboardExpiry, DateTime? lastBackup
+ AppThemeMode themeMode, ItemSort itemSort, PasswordOptions generator, bool blockScreenshots, AutoLock autoLock, ClipboardExpiry clipboardExpiry, bool suggestAccounts, DateTime? lastBackup
 });
 
 
@@ -72,7 +75,7 @@ class _$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? itemSort = null,Object? generator = null,Object? blockScreenshots = null,Object? autoLock = null,Object? clipboardExpiry = null,Object? lastBackup = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? itemSort = null,Object? generator = null,Object? blockScreenshots = null,Object? autoLock = null,Object? clipboardExpiry = null,Object? suggestAccounts = null,Object? lastBackup = freezed,}) {
   return _then(Settings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as AppThemeMode,itemSort: null == itemSort ? _self.itemSort : itemSort // ignore: cast_nullable_to_non_nullable
@@ -80,7 +83,8 @@ as ItemSort,generator: null == generator ? _self.generator : generator // ignore
 as PasswordOptions,blockScreenshots: null == blockScreenshots ? _self.blockScreenshots : blockScreenshots // ignore: cast_nullable_to_non_nullable
 as bool,autoLock: null == autoLock ? _self.autoLock : autoLock // ignore: cast_nullable_to_non_nullable
 as AutoLock,clipboardExpiry: null == clipboardExpiry ? _self.clipboardExpiry : clipboardExpiry // ignore: cast_nullable_to_non_nullable
-as ClipboardExpiry,lastBackup: freezed == lastBackup ? _self.lastBackup : lastBackup // ignore: cast_nullable_to_non_nullable
+as ClipboardExpiry,suggestAccounts: null == suggestAccounts ? _self.suggestAccounts : suggestAccounts // ignore: cast_nullable_to_non_nullable
+as bool,lastBackup: freezed == lastBackup ? _self.lastBackup : lastBackup // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -175,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  DateTime? lastBackup)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  bool suggestAccounts,  DateTime? lastBackup)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.lastBackup);case _:
+return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.suggestAccounts,_that.lastBackup);case _:
   return orElse();
 
 }
@@ -196,10 +200,10 @@ return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreen
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  DateTime? lastBackup)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  bool suggestAccounts,  DateTime? lastBackup)  $default,) {final _that = this;
 switch (_that) {
 case _Settings():
-return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.lastBackup);case _:
+return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.suggestAccounts,_that.lastBackup);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +220,10 @@ return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreen
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  DateTime? lastBackup)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppThemeMode themeMode,  ItemSort itemSort,  PasswordOptions generator,  bool blockScreenshots,  AutoLock autoLock,  ClipboardExpiry clipboardExpiry,  bool suggestAccounts,  DateTime? lastBackup)?  $default,) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.lastBackup);case _:
+return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreenshots,_that.autoLock,_that.clipboardExpiry,_that.suggestAccounts,_that.lastBackup);case _:
   return null;
 
 }
@@ -231,7 +235,7 @@ return $default(_that.themeMode,_that.itemSort,_that.generator,_that.blockScreen
 
 
 class _Settings implements Settings {
-  const _Settings({this.themeMode = AppThemeMode.system, this.itemSort = ItemSort.name, this.generator = const PasswordOptions(), this.blockScreenshots = true, this.autoLock = AutoLock.fiveMinutes, this.clipboardExpiry = ClipboardExpiry.thirtySeconds, this.lastBackup});
+  const _Settings({this.themeMode = AppThemeMode.system, this.itemSort = ItemSort.name, this.generator = const PasswordOptions(), this.blockScreenshots = true, this.autoLock = AutoLock.fiveMinutes, this.clipboardExpiry = ClipboardExpiry.thirtySeconds, this.suggestAccounts = false, this.lastBackup});
   
 
 @override@JsonKey() final  AppThemeMode themeMode;
@@ -243,6 +247,10 @@ class _Settings implements Settings {
 @override@JsonKey() final  AutoLock autoLock;
 /// Only used on iOS.
 @override@JsonKey() final  ClipboardExpiry clipboardExpiry;
+/// Whether the system gets a list of the vault's websites and usernames, to
+/// suggest accounts. Only used on iOS and macOS. The AutoFill extension
+/// reads it too.
+@override@JsonKey() final  bool suggestAccounts;
 /// When a backup was last exported here, in UTC.
 @override final  DateTime? lastBackup;
 
@@ -256,18 +264,18 @@ _$SettingsCopyWith<_Settings> get copyWith => __$SettingsCopyWithImpl<_Settings>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.itemSort, itemSort) || other.itemSort == itemSort)&&(identical(other.generator, generator) || other.generator == generator)&&(identical(other.blockScreenshots, blockScreenshots) || other.blockScreenshots == blockScreenshots)&&(identical(other.autoLock, autoLock) || other.autoLock == autoLock)&&(identical(other.clipboardExpiry, clipboardExpiry) || other.clipboardExpiry == clipboardExpiry)&&(identical(other.lastBackup, lastBackup) || other.lastBackup == lastBackup));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.itemSort, itemSort) || other.itemSort == itemSort)&&(identical(other.generator, generator) || other.generator == generator)&&(identical(other.blockScreenshots, blockScreenshots) || other.blockScreenshots == blockScreenshots)&&(identical(other.autoLock, autoLock) || other.autoLock == autoLock)&&(identical(other.clipboardExpiry, clipboardExpiry) || other.clipboardExpiry == clipboardExpiry)&&(identical(other.suggestAccounts, suggestAccounts) || other.suggestAccounts == suggestAccounts)&&(identical(other.lastBackup, lastBackup) || other.lastBackup == lastBackup));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,itemSort,generator,blockScreenshots,autoLock,clipboardExpiry,lastBackup);
+    return Object.hash(runtimeType,themeMode,itemSort,generator,blockScreenshots,autoLock,clipboardExpiry,suggestAccounts,lastBackup);
 }
 
 @override
 String toString() {
-    return 'Settings(themeMode: $themeMode, itemSort: $itemSort, generator: $generator, blockScreenshots: $blockScreenshots, autoLock: $autoLock, clipboardExpiry: $clipboardExpiry, lastBackup: $lastBackup)';
+    return 'Settings(themeMode: $themeMode, itemSort: $itemSort, generator: $generator, blockScreenshots: $blockScreenshots, autoLock: $autoLock, clipboardExpiry: $clipboardExpiry, suggestAccounts: $suggestAccounts, lastBackup: $lastBackup)';
 }
 
 
@@ -278,7 +286,7 @@ abstract mixin class _$SettingsCopyWith<$Res> implements $SettingsCopyWith<$Res>
   factory _$SettingsCopyWith(_Settings value, $Res Function(_Settings) _then) = __$SettingsCopyWithImpl;
 @override @useResult
 $Res call({
- AppThemeMode themeMode, ItemSort itemSort, PasswordOptions generator, bool blockScreenshots, AutoLock autoLock, ClipboardExpiry clipboardExpiry, DateTime? lastBackup
+ AppThemeMode themeMode, ItemSort itemSort, PasswordOptions generator, bool blockScreenshots, AutoLock autoLock, ClipboardExpiry clipboardExpiry, bool suggestAccounts, DateTime? lastBackup
 });
 
 
@@ -295,7 +303,7 @@ class __$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? itemSort = null,Object? generator = null,Object? blockScreenshots = null,Object? autoLock = null,Object? clipboardExpiry = null,Object? lastBackup = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? itemSort = null,Object? generator = null,Object? blockScreenshots = null,Object? autoLock = null,Object? clipboardExpiry = null,Object? suggestAccounts = null,Object? lastBackup = freezed,}) {
   return _then(_Settings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as AppThemeMode,itemSort: null == itemSort ? _self.itemSort : itemSort // ignore: cast_nullable_to_non_nullable
@@ -303,7 +311,8 @@ as ItemSort,generator: null == generator ? _self.generator : generator // ignore
 as PasswordOptions,blockScreenshots: null == blockScreenshots ? _self.blockScreenshots : blockScreenshots // ignore: cast_nullable_to_non_nullable
 as bool,autoLock: null == autoLock ? _self.autoLock : autoLock // ignore: cast_nullable_to_non_nullable
 as AutoLock,clipboardExpiry: null == clipboardExpiry ? _self.clipboardExpiry : clipboardExpiry // ignore: cast_nullable_to_non_nullable
-as ClipboardExpiry,lastBackup: freezed == lastBackup ? _self.lastBackup : lastBackup // ignore: cast_nullable_to_non_nullable
+as ClipboardExpiry,suggestAccounts: null == suggestAccounts ? _self.suggestAccounts : suggestAccounts // ignore: cast_nullable_to_non_nullable
+as bool,lastBackup: freezed == lastBackup ? _self.lastBackup : lastBackup // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

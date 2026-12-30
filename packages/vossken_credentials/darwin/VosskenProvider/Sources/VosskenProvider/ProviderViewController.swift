@@ -1,9 +1,8 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The extension's view controller. The vault stays the only place that knows
-/// which logins and passkeys exist: nothing is written to the system's identity store, so
-/// the user picks Vossken in the system's sheet.
+/// The extension's view controller. The user picks Vossken in the system's sheet,
+/// or one of the accounts that the system suggests if they turned that on.
 open class ProviderViewController: ASCredentialProviderViewController {
   private var model: ProviderModel?
 
@@ -28,20 +27,22 @@ open class ProviderViewController: ASCredentialProviderViewController {
     fill(.login, for: serviceIdentifiers)
   }
 
-  private func fill(_ kind: FillRequest.Kind, for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
+  @available(iOS 18.0, macOS 15.0, *)
+  open override func prepareOneTimeCodeCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
+    fill(.code, for: serviceIdentifiers)
+  }
+
+  private func fill(
+    _ kind: FillRequest.Kind, for serviceIdentifiers: [ASCredentialServiceIdentifier], itemId: String? = nil
+  ) {
     switch ServiceWebsite(serviceIdentifiers) {
-    case .named(let website): start(.fill(FillRequest(website: website, kind: kind)))
+    case .named(let website): start(.fill(FillRequest(website: website, kind: kind, itemId: itemId)))
     case .unnamed: start(.fill(FillRequest(website: "", kind: kind)))
     case .insecure: start(.fill(FillRequest(website: "", kind: kind)), refusal: .fillRefused)
     }
   }
 
   #if os(iOS)
-    @available(iOS 18.0, *)
-    open override func prepareOneTimeCodeCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
-      fill(.code, for: serviceIdentifiers)
-    }
-
     /// From the menu of a text field. The system names no website here. Vossken
     /// offers 2FA codes, as the system has a button for passwords already.
     @available(iOS 18.0, *)
@@ -92,14 +93,31 @@ open class ProviderViewController: ASCredentialProviderViewController {
       clientDataHash: request.clientDataHash)
   }
 
-  // These two are for entries in the system's identity store.
+  // The user picked one of the accounts that the system suggests.
 
+  /// The vault is locked, so the system has to show the sheet.
   open override func provideCredentialWithoutUserInteraction(for credentialRequest: any ASCredentialRequest) {
-    cancel(.credentialIdentityNotFound)
+    cancel(.userInteractionRequired)
   }
 
   open override func prepareInterfaceToProvideCredential(for credentialRequest: any ASCredentialRequest) {
-    cancel(.credentialIdentityNotFound)
+    let identity = credentialRequest.credentialIdentity
+    if let request = credentialRequest as? ASPasskeyCredentialRequest,
+      let passkey = identity as? ASPasskeyCredentialIdentity
+    {
+      var prf: PRFRequest?
+      if #available(iOS 18.0, macOS 15.0, *), case .assertion(let input) = request.extensionInput {
+        prf = input.prf.map(PRFRequest.init)
+      }
+      return start(
+        .signIn(
+          SignInRequest(
+            website: passkey.relyingPartyIdentifier.lowercased(), clientDataHash: request.clientDataHash,
+            allowed: [passkey.credentialID], prf: prf)))
+    }
+    var kind = FillRequest.Kind.login
+    if #available(iOS 18.0, macOS 15.0, *), credentialRequest.type == .oneTimeCode { kind = .code }
+    fill(kind, for: [identity.serviceIdentifier], itemId: identity.recordIdentifier)
   }
 
   private func start(
@@ -145,14 +163,11 @@ open class ProviderViewController: ASCredentialProviderViewController {
   }
 
   private func complete(code: String, asText: Bool) {
+    guard #available(iOS 18.0, macOS 15.0, *) else { return cancel(.failed) }
     #if os(iOS)
-      if #available(iOS 18.0, *) {
-        if asText { return extensionContext.completeRequest(withTextToInsert: code) }
-        return extensionContext.completeOneTimeCodeRequest(using: ASOneTimeCodeCredential(code: code))
-      }
+      if asText { return extensionContext.completeRequest(withTextToInsert: code) }
     #endif
-    // Safari on the Mac only offers codes of websites it was told about before.
-    cancel(.failed)
+    extensionContext.completeOneTimeCodeRequest(using: ASOneTimeCodeCredential(code: code))
   }
 
   private func completeSaving() {

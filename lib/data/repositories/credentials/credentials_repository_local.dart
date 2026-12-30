@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:vossken_credentials/vossken_credentials.dart';
@@ -7,22 +8,36 @@ import '../../../domain/models/credentials/provider_status.dart';
 import '../../../utils/result.dart';
 import '../../services/file_service.dart';
 import '../../services/vault_path_service.dart';
+import '../../services/vault_session.dart';
 import 'credentials_repository.dart';
 
 class CredentialsRepositoryLocal extends CredentialsRepository {
   CredentialsRepositoryLocal({
+    required this._session,
     required this._credentials,
     required this._fileService,
     required this._vaultPathService,
-  });
+  }) {
+    _session.addListener(_updateAccounts);
+    _changes = _session.changes.listen((_) => _updateAccounts());
+  }
 
   /// What the core library accepts for the file.
   static const _maxUsedBytes = 1024 * 1024;
 
+  final VaultSession _session;
   final VosskenCredentials _credentials;
   final FileService _fileService;
   final VaultPathService _vaultPathService;
+  late final StreamSubscription<void> _changes;
   ProviderStatus _status = const ProviderStatus();
+
+  bool _suggestAccounts = false;
+
+  /// The system's list isn't what it should be.
+  bool _isListOutdated = false;
+  Future<Result<void>>? _waitingShare;
+  Future<void> _lastListChange = Future.value();
 
   @override
   ProviderStatus get status => _status;
@@ -37,9 +52,76 @@ class CredentialsRepositoryLocal extends CredentialsRepository {
       passkeysSupported: current.passkeysSupported,
       outdatedSystem: current.outdatedSystem,
     );
-    if (status == _status) return;
-    _status = status;
-    notifyListeners();
+    final wasOn = _status.passkeysEnabled;
+    if (status != _status) {
+      _status = status;
+      notifyListeners();
+    }
+    // Before that the system didn't take a list.
+    if (status.passkeysEnabled && (!wasOn || _isListOutdated)) {
+      unawaited(_suggestAccounts ? _shareAccounts() : _forgetAccounts());
+    }
+  }
+
+  @override
+  Future<Result<void>> setSuggestAccounts({required bool enabled}) async {
+    final before = _suggestAccounts;
+    _suggestAccounts = enabled;
+    final result = await (enabled ? _shareAccounts() : _forgetAccounts());
+    if (result is Error<void>) _suggestAccounts = before;
+    return result;
+  }
+
+  void _updateAccounts() {
+    if (_suggestAccounts && _session.isUnlocked) unawaited(_shareAccounts());
+  }
+
+  /// Changes made while one waits for its turn need no share of their own.
+  Future<Result<void>> _shareAccounts() =>
+      _waitingShare ??= _changeList(() async {
+        _waitingShare = null;
+        // The list from before stays while the vault is locked.
+        if (!_suggestAccounts || !_session.isUnlocked) {
+          return const Result.ok(null);
+        }
+        final accounts = await _session.runUnlocked(
+          (core, vault) => core.credIdentities(vault),
+        );
+        switch (accounts) {
+          case Ok(:final value):
+            await _credentials.shareAccounts(utf8.encode(jsonEncode(value)));
+            return const Result.ok(null);
+          case Error(:final error):
+            return Result.error(error);
+        }
+      }, AppError.suggestionsNotTurnedOn);
+
+  Future<Result<void>> _forgetAccounts() {
+    // A share asked for from now on has to come after this.
+    _waitingShare = null;
+    return _changeList(() async {
+      await _credentials.forgetAccounts();
+      return const Result.ok(null);
+    }, AppError.suggestionsNotTurnedOff);
+  }
+
+  /// Runs [change] after the ones before it, so the newest one wins.
+  Future<Result<void>> _changeList(
+    Future<Result<void>> Function() change,
+    AppError failure,
+  ) {
+    final result = _lastListChange.then((_) async {
+      Result<void> result;
+      try {
+        result = await change();
+      } on CredentialsException {
+        result = Result.error(AppException(failure));
+      }
+      _isListOutdated = result is Error<void>;
+      return result;
+    });
+    _lastListChange = result;
+    return result;
   }
 
   @override
@@ -96,6 +178,7 @@ class CredentialsRepositoryLocal extends CredentialsRepository {
   @override
   Future<Result<void>> forget() async {
     var result = const Result<void>.ok(null);
+    if (_suggestAccounts) result = await setSuggestAccounts(enabled: false);
     for (final path in [
       await _vaultPathService.passkeysUsedFilePath(),
       await _vaultPathService.assetLinksCacheFilePath(),
@@ -108,5 +191,12 @@ class CredentialsRepositoryLocal extends CredentialsRepository {
       if (deleted is Error<void>) result = deleted;
     }
     return result;
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_updateAccounts);
+    unawaited(_changes.cancel());
+    super.dispose();
   }
 }
