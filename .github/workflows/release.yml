@@ -34,9 +34,13 @@ jobs:
     needs: version
     uses: ./.github/workflows/checks.yml
 
+  apple:
+    needs: version
+    uses: ./.github/workflows/apple.yml
+
   android:
     name: Google Play
-    needs: checks
+    needs: [checks, apple]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: release
@@ -85,7 +89,7 @@ jobs:
 
   ios:
     name: TestFlight for iPhone
-    needs: checks
+    needs: [checks, apple]
     runs-on: macos-26
     timeout-minutes: 60
     environment: release
@@ -114,7 +118,7 @@ jobs:
 
   macos:
     name: TestFlight for Mac
-    needs: checks
+    needs: [checks, apple]
     runs-on: macos-26
     timeout-minutes: 60
     environment: release

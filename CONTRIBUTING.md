@@ -212,8 +212,22 @@ For native code:
 | The other Swift code for it | `packages/vossken_credentials/darwin/tests` | `swift test` |
 | Autofill on Android | `android` | `./gradlew :vossken_credentials:testDebugUnitTest` |
 
-GitHub runs all of this for every pull request, and also builds the app for Android, iPhone and Mac. It scans for
-secrets, too. We only merge a pull request when everything is green.
+GitHub runs the tests for every pull request, builds the app for Android and scans for secrets. We only merge a pull
+request when everything is green.
+
+The checks that need a Mac run later, because GitHub has few of them: for pull requests from `alpha` to `main` and for
+version tags. They test the Swift code, run the tests with the real core and build the app for iPhone and Mac. Did you
+change something there? Then run them on your Mac before you open the pull request:
+
+```sh
+grep -rl "@TestOn('mac-os')" test | xargs flutter test
+for p in packages/*/; do (cd "$p" && flutter test); done
+git ls-files 'packages/*Package.swift' | xargs grep -l testTarget | while read -r file; do
+  (cd "$(dirname "$file")" && swift test </dev/null)
+done
+flutter build ios --debug --no-codesign
+flutter build macos --debug
+```
 
 ## The version
 

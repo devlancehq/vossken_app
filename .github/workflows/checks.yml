@@ -1,4 +1,5 @@
 # Runs on every push to alpha and main and on every pull request. It only checks, it never publishes.
+# The checks that need a Mac are in apple.yml.
 name: Checks
 
 on:
@@ -122,50 +123,3 @@ jobs:
       # The build fills the disk. Without this there is no room left to save the caches.
       - name: Make room for the caches
         run: rm -rf build
-
-  apple:
-    name: Apple
-    runs-on: macos-26
-    timeout-minutes: 45
-    # Xcode keeps what it has compiled here. Flutter hands on settings that start with FLUTTER_XCODE_.
-    env:
-      XCODE_CACHE: /tmp/xcode-cache
-      FLUTTER_XCODE_COMPILATION_CACHE_ENABLE_CACHING: "YES"
-      FLUTTER_XCODE_COMPILATION_CACHE_CAS_PATH: /tmp/xcode-cache
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/flutter
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.XCODE_CACHE }}
-          key: xcode-${{ hashFiles('pubspec.lock', '.flutter-version') }}-${{ hashFiles('ios/**', 'macos/**', 'packages/*/darwin/**') }}
-          restore-keys: xcode-${{ hashFiles('pubspec.lock', '.flutter-version') }}-
-      - name: Test with the real core library
-        run: |
-          grep -rl "@TestOn('mac-os')" test | xargs flutter test
-          for p in packages/*/; do (cd "$p" && flutter test); done
-      - name: Download the core library for the Swift tests
-        run: |
-          lock=packages/vossken_core/libvossken.lock
-          file=libvossken-macos-arm64.dylib
-          mkdir -p "$RUNNER_TEMP/core"
-          cd "$RUNNER_TEMP/core"
-          curl -fsSL --retry 3 -O "https://github.com/devlancehq/vossken_core/releases/download/$(jq -r .release "$GITHUB_WORKSPACE/$lock")/$file"
-          echo "$(jq -r --arg file "$file" '.files[$file]' "$GITHUB_WORKSPACE/$lock")  $file" | shasum -a 256 -c -
-          echo "VOSSKEN_CORE_DIR=$PWD" >> "$GITHUB_ENV"
-      - name: Test the Swift code
-        run: |
-          git ls-files 'packages/*Package.swift' | xargs grep -l testTarget | while read -r file; do
-            (cd "$(dirname "$file")" && swift test </dev/null)
-          done
-      # These two also run after a failed test, so one run shows every problem.
-      - name: Build for iPhone
-        if: ${{ !cancelled() }}
-        run: flutter build ios --debug --no-codesign
-      - name: Build for Mac
-        if: ${{ !cancelled() }}
-        run: |
-          flutter build macos --debug --config-only
-          xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -derivedDataPath build/macos-check CODE_SIGNING_ALLOWED=NO COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH="$XCODE_CACHE" -quiet
