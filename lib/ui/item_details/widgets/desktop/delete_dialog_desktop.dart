@@ -28,7 +28,7 @@ Future<bool?> showDeleteDialogDesktop(BuildContext context, VaultItem item) {
         // As wide as the other dialogs.
         description: SizedBox(
           width: double.infinity,
-          child: Text(l10n.itemDeleteText(item.fields.length)),
+          child: Text(item.deleteText(l10n)),
         ),
         closeIcon: const SizedBox.shrink(),
         actions: [

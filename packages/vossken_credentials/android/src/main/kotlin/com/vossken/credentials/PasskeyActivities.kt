@@ -86,7 +86,8 @@ internal class PasskeyGetActivity : SheetActivity() {
                     else -> choose(request, found.passkeys)
                 }
                 Status.NOT_VERIFIED -> refuseApp(request)
-                else -> refuse()
+                // Passkeys are never saved for a website that the core refuses.
+                else -> showNone(request)
             }
         }
     }
@@ -199,7 +200,7 @@ internal class PasskeyCreateActivity : SheetActivity() {
 
     private fun find(request: Request) {
         step({ it.items(request.caller) }) { found ->
-            if (found.status == Status.OK) TargetForm(request, found.items).show() else refuse()
+            if (found.status == Status.OK) TargetForm(request, found.items).show() else refuseWebsite()
         }
     }
 
@@ -317,7 +318,7 @@ internal class PasskeyCreateActivity : SheetActivity() {
                         setResult(Activity.RESULT_OK, result)
                     }
                 }
-                Status.EXISTS -> confirmReplace(request, target)
+                Status.EXISTS -> confirmReplace(request, target, saved.losesData)
                 Status.EXCLUDED -> {
                     failWith(InvalidStateError())
                     showFailure(
@@ -333,15 +334,18 @@ internal class PasskeyCreateActivity : SheetActivity() {
                     )
                 }
                 Status.NOT_VERIFIED -> refuseApp(request)
-                else -> refuse()
+                else -> refuseWebsite()
             }
         }
     }
 
-    private fun confirmReplace(request: Request, target: Target) = show(
+    private fun confirmReplace(request: Request, target: Target, losesData: Boolean) = show(
         views.header(
             getString(R.string.vossken_replace_title),
-            getString(R.string.vossken_replace_text, request.website),
+            listOfNotNull(
+                getString(R.string.vossken_replace_text, request.website),
+                if (losesData) getString(R.string.vossken_replace_data, request.website) else null,
+            ).joinToString("\n\n"),
         ),
         views.trailing(
             views.plain(getString(R.string.vossken_back)) { find(request) },
@@ -358,6 +362,14 @@ internal class PasskeyCreateActivity : SheetActivity() {
     private fun refuseApp(request: Request) {
         failWith(NotAllowedError())
         showAppRefused(request.caller, request.website)
+    }
+
+    private fun refuseWebsite() {
+        failWith(NotAllowedError())
+        showFailure(
+            getString(R.string.vossken_not_supported_title),
+            getString(R.string.vossken_website_refused_text),
+        )
     }
 
     private fun refuse() {

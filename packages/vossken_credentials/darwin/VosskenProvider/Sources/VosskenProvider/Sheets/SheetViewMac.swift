@@ -66,7 +66,8 @@
       case .unlock: UnlockView(model: model)
       case .save: SaveView(model: model)
       case .choose(let passkeys): ChooseView(model: model, passkeys: passkeys)
-      case .replace: Header(title: Texts.replaceTitle, text: Texts.replaceText(model.website))
+      case .replace(_, let losesData):
+        Header(title: Texts.replaceTitle, text: Texts.replaceText(model.website, losesData: losesData))
       case .fill: FillView(model: model)
       case .confirmFill(let item): Header(title: Texts.confirmTitle(item), text: Texts.confirmText(item))
       // The system can only save logins on the iPhone.
@@ -80,7 +81,7 @@
       case .failed:
         SheetButton(title: Texts.close, look: .outline) { await model.closeFailure() }
           .keyboardShortcut(.cancelAction)
-      case .replace(let target):
+      case .replace(let target, _):
         SheetButton(title: Texts.back, look: .outline) { await model.find() }
           .keyboardShortcut(.cancelAction)
         SheetButton(title: Texts.replace, look: .destructive) {

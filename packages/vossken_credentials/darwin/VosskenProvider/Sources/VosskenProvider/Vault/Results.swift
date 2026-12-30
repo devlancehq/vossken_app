@@ -22,11 +22,23 @@ struct JSONReader {
   func stringOrEmpty(_ key: String) throws -> String { object[key] == nil ? "" : try value(key) }
   func strings(_ key: String) throws -> [String] { try value(key) }
   func bool(_ key: String) throws -> Bool { try value(key) }
+  func boolIfPresent(_ key: String) throws -> Bool? { object[key] == nil ? nil : try value(key) }
   func int(_ key: String) throws -> Int { try value(key) }
 
   func base64url(_ key: String) throws -> Data {
     guard let data = Data(base64url: try string(key)) else { throw CoreFailure.unreadable }
     return data
+  }
+
+  /// A key for a website. The system takes no other length.
+  func key(_ key: String) throws -> Data {
+    let data = try base64url(key)
+    guard data.count == 32 else { throw CoreFailure.unreadable }
+    return data
+  }
+
+  func objectIfPresent(_ key: String) throws -> JSONReader? {
+    object[key] == nil ? nil : JSONReader(object: try value(key))
   }
 
   func objects(_ key: String) throws -> [JSONReader] {
@@ -125,6 +137,28 @@ struct VaultPasskey: Identifiable, Equatable {
 struct Registration: Equatable {
   let credentialId: Data
   let attestationObject: Data
+  /// Nil if the website didn't ask for keys.
+  var prf: PRFAnswer?
+}
+
+struct CreateResult: Equatable {
+  let status: ResultStatus
+  var registration: Registration?
+  /// The passkey to replace may protect data, which can't be opened without it.
+  var losesData = false
+}
+
+struct PRFAnswer: Equatable {
+  /// Nil if the website only asked whether it is possible.
+  let keys: PRFValues?
+
+  /// Nil if there is no answer.
+  init?(_ answer: JSONReader) throws {
+    guard let prf = try answer.objectIfPresent("prf") else { return nil }
+    keys = try prf.objectIfPresent("results").map {
+      PRFValues(first: try $0.key("first"), second: try $0.stringOrEmpty("second").isEmpty ? nil : $0.key("second"))
+    }
+  }
 }
 
 /// A signed answer to a website's sign-in request.
@@ -133,6 +167,7 @@ struct Assertion: Equatable {
   let userHandle: Data
   let authenticatorData: Data
   let signature: Data
+  var keys: PRFValues?
 }
 
 enum BiometricGate: Equatable {

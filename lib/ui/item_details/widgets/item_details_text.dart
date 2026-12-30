@@ -10,6 +10,19 @@ import 'item_details_view.dart';
 extension VaultItemText on VaultItem {
   String title(AppLocalizations l10n) =>
       unsupported ? l10n.itemUnsupportedTitle : name;
+
+  /// What deleting the item means, with a warning about data that its passkeys
+  /// may protect.
+  String deleteText(AppLocalizations l10n) {
+    final passkeys = fields.where((field) => field.mayProtectData).toList();
+    return [
+      l10n.itemDeleteText(fields.length),
+      if (passkeys.length == 1)
+        l10n.itemDeletePasskeyText(passkeys.single.website)
+      else if (passkeys.isNotEmpty)
+        l10n.itemDeletePasskeysText,
+    ].join('\n\n');
+  }
 }
 
 extension ItemFieldText on ItemField {

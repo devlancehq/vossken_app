@@ -151,6 +151,7 @@ actor VaultSession {
     body["itemId"] = passkey.itemId
     body["fieldId"] = passkey.fieldId
     body["clientDataHash"] = request.clientDataHash.base64url
+    body["prf"] = request.prf?.json
     let answer = try JSONReader(call(.getPasskey, request.website, body))
     let status = ResultStatus(try answer.string("status"))
     guard status == .ok else { return (status, nil) }
@@ -159,15 +160,16 @@ actor VaultSession {
       Assertion(
         credentialId: try answer.base64url("credentialId"), userHandle: try answer.base64url("userHandle"),
         authenticatorData: try answer.base64url("authenticatorData"),
-        signature: try answer.base64url("signature"))
+        signature: try answer.base64url("signature"), keys: try PRFAnswer(answer)?.keys)
     )
   }
 
-  func create(_ request: CreateRequest, in target: SaveTarget, replace: Bool) throws -> (ResultStatus, Registration?) {
+  func create(_ request: CreateRequest, in target: SaveTarget, replace: Bool) throws -> CreateResult {
     var body: [String: Any] = [
       "rpId": request.website, "userHandle": request.userHandle.base64url, "userName": request.userName,
       "exclude": request.excluded.map(\.base64url), "replace": replace,
     ]
+    body["prf"] = request.prf?.json
     switch target {
     case .newItem: body["newItemName"] = request.website
     case .item(let id, let rev):
@@ -176,13 +178,14 @@ actor VaultSession {
     }
     let answer = try JSONReader(call(.createPasskey, request.website, body))
     let status = ResultStatus(try answer.string("status"))
-    guard status == .ok else { return (status, nil) }
-    return (
-      status,
-      Registration(
+    guard status == .ok else {
+      return CreateResult(status: status, losesData: try answer.boolIfPresent("hasPrf") ?? false)
+    }
+    return CreateResult(
+      status: status,
+      registration: Registration(
         credentialId: try answer.base64url("credentialId"),
-        attestationObject: try answer.base64url("attestationObject"))
-    )
+        attestationObject: try answer.base64url("attestationObject"), prf: try PRFAnswer(answer)))
   }
 
   private func signIn(_ request: SignInRequest) -> [String: Any] {

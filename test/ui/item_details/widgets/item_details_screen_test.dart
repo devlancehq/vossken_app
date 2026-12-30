@@ -331,6 +331,46 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('warns about data that a passkey protects', variant: platforms, (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, [
+      email,
+      ItemSamples.passkey().copyWith(mayProtectData: true),
+    ]);
+    final warning = find.textContaining(
+      'If github.com uses it to encrypt your data',
+    );
+    await openMenu(tester);
+    await tap(tester, find.text(deleteLabel()));
+    expect(warning, findsOneWidget);
+    await tap(tester, find.text('Cancel'));
+
+    await tap(tester, find.text('alice-dev · github.com'));
+    await tap(tester, find.text('Delete passkey'));
+    expect(warning, findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('has no such warning for older passkeys', variant: platforms, (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, [email, ItemSamples.passkey()]);
+    await openMenu(tester);
+    await tap(tester, find.text(deleteLabel()));
+    expect(find.textContaining('its 2 fields'), findsOneWidget);
+    expect(find.textContaining('encrypt your data'), findsNothing);
+    await tap(tester, find.text('Cancel'));
+
+    await tap(tester, find.text('alice-dev · github.com'));
+    await tap(tester, find.text('Delete passkey'));
+    expect(find.text('Delete this passkey?'), findsOneWidget);
+    expect(find.textContaining('encrypt your data'), findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets(
     'closes when the item is deleted elsewhere',
     variant: platforms,

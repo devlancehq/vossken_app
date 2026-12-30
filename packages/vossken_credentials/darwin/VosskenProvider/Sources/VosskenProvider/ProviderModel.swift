@@ -5,7 +5,7 @@ import Foundation
 @MainActor
 final class ProviderModel: ObservableObject {
   enum Step: Equatable {
-    case working, unlock, save, replace(SaveTarget), choose([VaultPasskey])
+    case working, unlock, save, replace(SaveTarget, losesData: Bool), choose([VaultPasskey])
     /// The logins to fill in, or passkeys and logins.
     case fill
     /// The system didn't say who asks, so the user decides.
@@ -212,7 +212,8 @@ final class ProviderModel: ObservableObject {
         await self.findLogin(request, username: request.username.trimmed) { self.step = .saveLogin }
       case .signIn(let request):
         let (status, passkeys) = try await session.passkeys(for: request)
-        guard status == .ok else { return self.fail(.failed) }
+        // Passkeys are never saved for a website that the core refuses.
+        guard status == .ok else { return self.fail(.none(self.website), .noPasskey) }
         // A single passkey is only used at once if there is nothing to choose.
         if request.acceptsPassword, try await self.loadItems(session),
           passkeys.isEmpty || !self.suggested.isEmpty
@@ -227,7 +228,7 @@ final class ProviderModel: ObservableObject {
         default: self.step = .choose(passkeys)
         }
       case .create:
-        guard try await self.loadItems(session) else { return self.fail(.failed) }
+        guard try await self.loadItems(session) else { return self.fail(.websiteRefused) }
         self.target = self.suggested.first.map { .item(id: $0.id, rev: $0.rev) } ?? .newItem
         self.step = .save
       }
@@ -345,13 +346,13 @@ final class ProviderModel: ObservableObject {
     let target = target
     step = .working
     await run { session in
-      let (status, registration) = try await session.create(request, in: target, replace: replacing)
-      switch (status, registration) {
+      let result = try await session.create(request, in: target, replace: replacing)
+      switch (result.status, result.registration) {
       case (.ok, let registration?): await self.finish(.created(registration))
-      case (.exists, _): self.step = .replace(target)
+      case (.exists, _): self.step = .replace(target, losesData: result.losesData)
       case (.excluded, _): self.fail(.excluded(self.website), .excluded)
       case (.notSupported, _): self.fail(.notSupported(self.website))
-      default: self.fail(.failed)
+      default: self.fail(.websiteRefused)
       }
     }
   }

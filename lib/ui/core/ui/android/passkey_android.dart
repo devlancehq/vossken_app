@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../domain/models/item/item_field.dart';
 import '../../../../l10n/l10n.dart';
 import '../../field_values.dart';
+import '../../passkey_text.dart';
 import 'read_only_field_android.dart';
 
 /// Shows what is known about a passkey. Returns true if the user wants to
@@ -55,7 +56,7 @@ Future<bool> openPasskeyAndroid(
   return confirmFieldRemovalAndroid(
     context,
     title: l10n.passkeyDeleteTitle,
-    text: l10n.passkeyDeleteText(passkey.website),
+    text: passkey.deleteText(l10n),
     action: l10n.passkeyDeleteAction,
   );
 }

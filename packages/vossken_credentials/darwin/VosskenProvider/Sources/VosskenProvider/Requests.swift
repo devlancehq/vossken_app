@@ -1,5 +1,19 @@
 import Foundation
 
+/// Values that a website sends to get keys from a passkey, or those keys.
+struct PRFValues: Equatable {
+  let first: Data
+  var second: Data?
+}
+
+/// A website's request for keys from a passkey (WebAuthn PRF).
+struct PRFRequest: Equatable {
+  /// Nil if the website only asks whether it is possible.
+  var values: PRFValues?
+  /// Values for certain passkeys, by credential ID. They go before [values].
+  var byCredential: [Data: PRFValues] = [:]
+}
+
 struct SignInRequest: Equatable {
   let website: String
   let clientDataHash: Data
@@ -7,6 +21,7 @@ struct SignInRequest: Equatable {
   let allowed: [Data]
   /// The website also takes a password.
   var acceptsPassword = false
+  var prf: PRFRequest?
 }
 
 struct CreateRequest: Equatable {
@@ -17,6 +32,7 @@ struct CreateRequest: Equatable {
   let excluded: [Data]
   /// Whether the website accepts the one kind of key that the core makes.
   let supported: Bool
+  var prf: PRFRequest?
 }
 
 struct FillRequest: Equatable {

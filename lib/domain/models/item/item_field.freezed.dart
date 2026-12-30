@@ -22,7 +22,8 @@ mixin _$ItemField {
  TotpInfo? get totp;/// Only for keys.
  KeyInfo? get key;/// How many words there are. Only for wallet words.
  int? get wordCount;/// When the passkey was made. Only for passkeys.
- DateTime? get passkeyCreatedAt;/// Only for Android apps: the app's certificate is on record.
+ DateTime? get passkeyCreatedAt;/// The website may have encrypted data with this passkey. Only for passkeys.
+ bool get mayProtectData;/// Only for Android apps: the app's certificate is on record.
  bool get appConfirmed;
 /// Create a copy of ItemField
 /// with the given fields replaced by the non-null parameter values.
@@ -35,14 +36,14 @@ $ItemFieldCopyWith<ItemField> get copyWith => _$ItemFieldCopyWithImpl<ItemField>
 @override
 bool operator ==(Object other) {
   final _this = this as ItemField;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemField&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.hidden, _this.hidden) || other.hidden == _this.hidden)&&(identical(other.readOnly, _this.readOnly) || other.readOnly == _this.readOnly)&&(identical(other.unknown, _this.unknown) || other.unknown == _this.unknown)&&const DeepCollectionEquality().equals(other.parts, _this.parts)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.totp, _this.totp) || other.totp == _this.totp)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.wordCount, _this.wordCount) || other.wordCount == _this.wordCount)&&(identical(other.passkeyCreatedAt, _this.passkeyCreatedAt) || other.passkeyCreatedAt == _this.passkeyCreatedAt)&&(identical(other.appConfirmed, _this.appConfirmed) || other.appConfirmed == _this.appConfirmed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemField&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.hidden, _this.hidden) || other.hidden == _this.hidden)&&(identical(other.readOnly, _this.readOnly) || other.readOnly == _this.readOnly)&&(identical(other.unknown, _this.unknown) || other.unknown == _this.unknown)&&const DeepCollectionEquality().equals(other.parts, _this.parts)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.totp, _this.totp) || other.totp == _this.totp)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.wordCount, _this.wordCount) || other.wordCount == _this.wordCount)&&(identical(other.passkeyCreatedAt, _this.passkeyCreatedAt) || other.passkeyCreatedAt == _this.passkeyCreatedAt)&&(identical(other.mayProtectData, _this.mayProtectData) || other.mayProtectData == _this.mayProtectData)&&(identical(other.appConfirmed, _this.appConfirmed) || other.appConfirmed == _this.appConfirmed));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ItemField;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.label,_this.hidden,_this.readOnly,_this.unknown,const DeepCollectionEquality().hash(_this.parts),_this.summary,_this.totp,_this.key,_this.wordCount,_this.passkeyCreatedAt,_this.appConfirmed);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.label,_this.hidden,_this.readOnly,_this.unknown,const DeepCollectionEquality().hash(_this.parts),_this.summary,_this.totp,_this.key,_this.wordCount,_this.passkeyCreatedAt,_this.mayProtectData,_this.appConfirmed);
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $ItemFieldCopyWith<$Res>  {
   factory $ItemFieldCopyWith(ItemField value, $Res Function(ItemField) _then) = _$ItemFieldCopyWithImpl;
 @useResult
 $Res call({
- String id, FieldKind? kind, String label, bool hidden, bool readOnly, bool unknown, Map<FieldPartName, FieldPart> parts, String? summary, TotpInfo? totp, KeyInfo? key, int? wordCount, DateTime? passkeyCreatedAt, bool appConfirmed
+ String id, FieldKind? kind, String label, bool hidden, bool readOnly, bool unknown, Map<FieldPartName, FieldPart> parts, String? summary, TotpInfo? totp, KeyInfo? key, int? wordCount, DateTime? passkeyCreatedAt, bool mayProtectData, bool appConfirmed
 });
 
 
@@ -71,7 +72,7 @@ class _$ItemFieldCopyWithImpl<$Res>
 
 /// Create a copy of ItemField
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = freezed,Object? label = null,Object? hidden = null,Object? readOnly = null,Object? unknown = null,Object? parts = null,Object? summary = freezed,Object? totp = freezed,Object? key = freezed,Object? wordCount = freezed,Object? passkeyCreatedAt = freezed,Object? appConfirmed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = freezed,Object? label = null,Object? hidden = null,Object? readOnly = null,Object? unknown = null,Object? parts = null,Object? summary = freezed,Object? totp = freezed,Object? key = freezed,Object? wordCount = freezed,Object? passkeyCreatedAt = freezed,Object? mayProtectData = null,Object? appConfirmed = null,}) {
   return _then(ItemField(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -85,7 +86,8 @@ as String?,totp: freezed == totp ? _self.totp : totp // ignore: cast_nullable_to
 as TotpInfo?,key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as KeyInfo?,wordCount: freezed == wordCount ? _self.wordCount : wordCount // ignore: cast_nullable_to_non_nullable
 as int?,passkeyCreatedAt: freezed == passkeyCreatedAt ? _self.passkeyCreatedAt : passkeyCreatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,appConfirmed: null == appConfirmed ? _self.appConfirmed : appConfirmed // ignore: cast_nullable_to_non_nullable
+as DateTime?,mayProtectData: null == mayProtectData ? _self.mayProtectData : mayProtectData // ignore: cast_nullable_to_non_nullable
+as bool,appConfirmed: null == appConfirmed ? _self.appConfirmed : appConfirmed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -195,10 +197,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool appConfirmed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool mayProtectData,  bool appConfirmed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ItemField() when $default != null:
-return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.appConfirmed);case _:
+return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.mayProtectData,_that.appConfirmed);case _:
   return orElse();
 
 }
@@ -216,10 +218,10 @@ return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool appConfirmed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool mayProtectData,  bool appConfirmed)  $default,) {final _that = this;
 switch (_that) {
 case _ItemField():
-return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.appConfirmed);case _:
+return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.mayProtectData,_that.appConfirmed);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -236,10 +238,10 @@ return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool appConfirmed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  FieldKind? kind,  String label,  bool hidden,  bool readOnly,  bool unknown,  Map<FieldPartName, FieldPart> parts,  String? summary,  TotpInfo? totp,  KeyInfo? key,  int? wordCount,  DateTime? passkeyCreatedAt,  bool mayProtectData,  bool appConfirmed)?  $default,) {final _that = this;
 switch (_that) {
 case _ItemField() when $default != null:
-return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.appConfirmed);case _:
+return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_that.unknown,_that.parts,_that.summary,_that.totp,_that.key,_that.wordCount,_that.passkeyCreatedAt,_that.mayProtectData,_that.appConfirmed);case _:
   return null;
 
 }
@@ -251,7 +253,7 @@ return $default(_that.id,_that.kind,_that.label,_that.hidden,_that.readOnly,_tha
 
 
 class _ItemField extends ItemField {
-  const _ItemField({required this.id, required this.kind, required this.label, required this.hidden, required this.readOnly, required this.unknown, required  Map<FieldPartName, FieldPart> parts, this.summary, this.totp, this.key, this.wordCount, this.passkeyCreatedAt, this.appConfirmed = false}): _parts = parts,super._();
+  const _ItemField({required this.id, required this.kind, required this.label, required this.hidden, required this.readOnly, required this.unknown, required  Map<FieldPartName, FieldPart> parts, this.summary, this.totp, this.key, this.wordCount, this.passkeyCreatedAt, this.mayProtectData = false, this.appConfirmed = false}): _parts = parts,super._();
   
 
 @override final  String id;
@@ -279,6 +281,8 @@ class _ItemField extends ItemField {
 @override final  int? wordCount;
 /// When the passkey was made. Only for passkeys.
 @override final  DateTime? passkeyCreatedAt;
+/// The website may have encrypted data with this passkey. Only for passkeys.
+@override@JsonKey() final  bool mayProtectData;
 /// Only for Android apps: the app's certificate is on record.
 @override@JsonKey() final  bool appConfirmed;
 
@@ -292,13 +296,13 @@ _$ItemFieldCopyWith<_ItemField> get copyWith => __$ItemFieldCopyWithImpl<_ItemFi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemField&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.label, label) || other.label == label)&&(identical(other.hidden, hidden) || other.hidden == hidden)&&(identical(other.readOnly, readOnly) || other.readOnly == readOnly)&&(identical(other.unknown, unknown) || other.unknown == unknown)&&const DeepCollectionEquality().equals(other.parts, _parts)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.totp, totp) || other.totp == totp)&&(identical(other.key, key) || other.key == key)&&(identical(other.wordCount, wordCount) || other.wordCount == wordCount)&&(identical(other.passkeyCreatedAt, passkeyCreatedAt) || other.passkeyCreatedAt == passkeyCreatedAt)&&(identical(other.appConfirmed, appConfirmed) || other.appConfirmed == appConfirmed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemField&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.label, label) || other.label == label)&&(identical(other.hidden, hidden) || other.hidden == hidden)&&(identical(other.readOnly, readOnly) || other.readOnly == readOnly)&&(identical(other.unknown, unknown) || other.unknown == unknown)&&const DeepCollectionEquality().equals(other.parts, _parts)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.totp, totp) || other.totp == totp)&&(identical(other.key, key) || other.key == key)&&(identical(other.wordCount, wordCount) || other.wordCount == wordCount)&&(identical(other.passkeyCreatedAt, passkeyCreatedAt) || other.passkeyCreatedAt == passkeyCreatedAt)&&(identical(other.mayProtectData, mayProtectData) || other.mayProtectData == mayProtectData)&&(identical(other.appConfirmed, appConfirmed) || other.appConfirmed == appConfirmed));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,label,hidden,readOnly,unknown,const DeepCollectionEquality().hash(_parts),summary,totp,key,wordCount,passkeyCreatedAt,appConfirmed);
+    return Object.hash(runtimeType,id,kind,label,hidden,readOnly,unknown,const DeepCollectionEquality().hash(_parts),summary,totp,key,wordCount,passkeyCreatedAt,mayProtectData,appConfirmed);
 }
 
 
@@ -310,7 +314,7 @@ abstract mixin class _$ItemFieldCopyWith<$Res> implements $ItemFieldCopyWith<$Re
   factory _$ItemFieldCopyWith(_ItemField value, $Res Function(_ItemField) _then) = __$ItemFieldCopyWithImpl;
 @override @useResult
 $Res call({
- String id, FieldKind? kind, String label, bool hidden, bool readOnly, bool unknown, Map<FieldPartName, FieldPart> parts, String? summary, TotpInfo? totp, KeyInfo? key, int? wordCount, DateTime? passkeyCreatedAt, bool appConfirmed
+ String id, FieldKind? kind, String label, bool hidden, bool readOnly, bool unknown, Map<FieldPartName, FieldPart> parts, String? summary, TotpInfo? totp, KeyInfo? key, int? wordCount, DateTime? passkeyCreatedAt, bool mayProtectData, bool appConfirmed
 });
 
 
@@ -327,7 +331,7 @@ class __$ItemFieldCopyWithImpl<$Res>
 
 /// Create a copy of ItemField
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = freezed,Object? label = null,Object? hidden = null,Object? readOnly = null,Object? unknown = null,Object? parts = null,Object? summary = freezed,Object? totp = freezed,Object? key = freezed,Object? wordCount = freezed,Object? passkeyCreatedAt = freezed,Object? appConfirmed = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = freezed,Object? label = null,Object? hidden = null,Object? readOnly = null,Object? unknown = null,Object? parts = null,Object? summary = freezed,Object? totp = freezed,Object? key = freezed,Object? wordCount = freezed,Object? passkeyCreatedAt = freezed,Object? mayProtectData = null,Object? appConfirmed = null,}) {
   return _then(_ItemField(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -341,7 +345,8 @@ as String?,totp: freezed == totp ? _self.totp : totp // ignore: cast_nullable_to
 as TotpInfo?,key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as KeyInfo?,wordCount: freezed == wordCount ? _self.wordCount : wordCount // ignore: cast_nullable_to_non_nullable
 as int?,passkeyCreatedAt: freezed == passkeyCreatedAt ? _self.passkeyCreatedAt : passkeyCreatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,appConfirmed: null == appConfirmed ? _self.appConfirmed : appConfirmed // ignore: cast_nullable_to_non_nullable
+as DateTime?,mayProtectData: null == mayProtectData ? _self.mayProtectData : mayProtectData // ignore: cast_nullable_to_non_nullable
+as bool,appConfirmed: null == appConfirmed ? _self.appConfirmed : appConfirmed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

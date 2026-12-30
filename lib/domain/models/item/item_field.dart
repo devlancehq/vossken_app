@@ -41,6 +41,9 @@ abstract class ItemField with _$ItemField {
     /// When the passkey was made. Only for passkeys.
     DateTime? passkeyCreatedAt,
 
+    /// The website may have encrypted data with this passkey. Only for passkeys.
+    @Default(false) bool mayProtectData,
+
     /// Only for Android apps: the app's certificate is on record.
     @Default(false) bool appConfirmed,
   }) = _ItemField;

@@ -42,8 +42,8 @@
       case .unlock: UnlockView(model: model)
       case .save: SaveView(model: model)
       case .choose(let passkeys): ChooseView(model: model, passkeys: passkeys)
-      case .replace:
-        MessageView(title: Texts.replaceTitle, text: Texts.replaceText(model.website)) {
+      case .replace(_, let losesData):
+        MessageView(title: Texts.replaceTitle, text: Texts.replaceText(model.website, losesData: losesData)) {
           FilledButton(title: Texts.replace, isDestructive: true) { Task { await model.save(replacing: true) } }
         }
       case .fill: FillView(model: model)

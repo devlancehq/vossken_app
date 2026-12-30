@@ -73,6 +73,10 @@ ItemField _field(Json json) {
     passkeyCreatedAt: kind == FieldKind.passkey && info != null
         ? DateTime.tryParse(str(map(info), 'createdAt'))
         : null,
+    mayProtectData:
+        kind == FieldKind.passkey &&
+        info != null &&
+        boolean(map(info), 'hasPrf'),
     appConfirmed:
         kind == FieldKind.androidApp &&
         info != null &&

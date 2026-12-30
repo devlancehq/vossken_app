@@ -14,12 +14,17 @@ open class ProviderViewController: ASCredentialProviderViewController {
     for serviceIdentifiers: [ASCredentialServiceIdentifier],
     requestParameters: ASPasskeyCredentialRequestParameters
   ) {
+    var prf: PRFRequest?
+    if #available(iOS 18.0, macOS 15.0, *) {
+      prf = requestParameters.extensionInput?.prf.map(PRFRequest.init)
+    }
     start(
       .signIn(
         SignInRequest(
           website: requestParameters.relyingPartyIdentifier.lowercased(),
           clientDataHash: requestParameters.clientDataHash,
-          allowed: requestParameters.allowedCredentials, acceptsPassword: !serviceIdentifiers.isEmpty)))
+          allowed: requestParameters.allowedCredentials, acceptsPassword: !serviceIdentifiers.isEmpty,
+          prf: prf)))
   }
 
   open override func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
@@ -75,15 +80,18 @@ open class ProviderViewController: ASCredentialProviderViewController {
       let identity = request.credentialIdentity as? ASPasskeyCredentialIdentity
     else { return cancel(.failed) }
     var excluded: [Data] = []
+    var prf: PRFRequest?
     if #available(iOS 18.0, macOS 15.0, *) {
       excluded = request.excludedCredentials?.map(\.credentialID) ?? []
+      if case .registration(let input) = request.extensionInput { prf = input.prf.map(PRFRequest.init) }
     }
     start(
       .create(
         CreateRequest(
           website: identity.relyingPartyIdentifier.lowercased(), userName: identity.userName,
           userHandle: identity.userHandle, excluded: excluded,
-          supported: request.supportedAlgorithms.isEmpty || request.supportedAlgorithms.contains(.ES256))),
+          supported: request.supportedAlgorithms.isEmpty || request.supportedAlgorithms.contains(.ES256),
+          prf: prf)),
       clientDataHash: request.clientDataHash)
   }
 
@@ -113,16 +121,18 @@ open class ProviderViewController: ASCredentialProviderViewController {
   private func answer(_ answer: ProviderAnswer, to request: ProviderRequest, _ createHash: Data) {
     switch (answer, request) {
     case (.signedIn(let assertion), .signIn(let request)):
-      extensionContext.completeAssertionRequest(
-        using: ASPasskeyAssertionCredential(
-          userHandle: assertion.userHandle, relyingParty: request.website, signature: assertion.signature,
-          clientDataHash: request.clientDataHash, authenticatorData: assertion.authenticatorData,
-          credentialID: assertion.credentialId))
+      let credential = ASPasskeyAssertionCredential(
+        userHandle: assertion.userHandle, relyingParty: request.website, signature: assertion.signature,
+        clientDataHash: request.clientDataHash, authenticatorData: assertion.authenticatorData,
+        credentialID: assertion.credentialId)
+      if #available(iOS 18.0, macOS 15.0, *) { credential.extensionOutput = assertion.extensionOutput }
+      extensionContext.completeAssertionRequest(using: credential)
     case (.created(let registration), .create(let request)):
-      extensionContext.completeRegistrationRequest(
-        using: ASPasskeyRegistrationCredential(
-          relyingParty: request.website, clientDataHash: createHash, credentialID: registration.credentialId,
-          attestationObject: registration.attestationObject))
+      let credential = ASPasskeyRegistrationCredential(
+        relyingParty: request.website, clientDataHash: createHash, credentialID: registration.credentialId,
+        attestationObject: registration.attestationObject)
+      if #available(iOS 18.0, macOS 15.0, *) { credential.extensionOutput = registration.extensionOutput }
+      extensionContext.completeRegistrationRequest(using: credential)
     case (.login(let login), .fill(let request)) where request.kind == .code:
       complete(code: login.code, asText: request.insertsText)
     case (.login(let login), _):

@@ -43,16 +43,19 @@ final class ProviderModelTests: XCTestCase {
   }
 
   private func create(
-    user: String = "anna", handle: String = "1", excluded: [Data] = [], supported: Bool = true
+    website: String = "example.com", user: String = "anna", handle: String = "1", excluded: [Data] = [],
+    supported: Bool = true, prf: PRFRequest? = nil
   ) -> ProviderRequest {
     .create(
       CreateRequest(
-        website: "example.com", userName: user, userHandle: Data(handle.utf8), excluded: excluded,
-        supported: supported))
+        website: website, userName: user, userHandle: Data(handle.utf8), excluded: excluded,
+        supported: supported, prf: prf))
   }
 
-  private func signIn(website: String = "example.com", allowed: [Data] = []) -> ProviderRequest {
-    .signIn(SignInRequest(website: website, clientDataHash: clientDataHash, allowed: allowed))
+  private func signIn(website: String = "example.com", allowed: [Data] = [], prf: PRFRequest? = nil)
+    -> ProviderRequest
+  {
+    .signIn(SignInRequest(website: website, clientDataHash: clientDataHash, allowed: allowed, prf: prf))
   }
 
   private let clientDataHash = Data(SHA256.hash(data: Data("client data".utf8)))
@@ -85,6 +88,50 @@ final class ProviderModelTests: XCTestCase {
     XCTAssertTrue(String(decoding: used, as: UTF8.self).contains("\"passkeys\":{\""))
   }
 
+  func testGivesTheWebsiteTheSameKeysEveryTime() async throws {
+    let one = Data("one".utf8)
+    let two = Data("two".utf8)
+    let registration = try await save(create(prf: PRFRequest(values: PRFValues(first: one, second: two))))
+    let keys = try XCTUnwrap(registration.prf?.keys)
+    XCTAssertEqual(keys.first.count, 32)
+    XCTAssertNotEqual(keys.first, keys.second)
+
+    func signedIn(_ prf: PRFRequest?) async -> PRFValues? {
+      answers = []
+      _ = await unlocked(signIn(prf: prf))
+      guard case .signedIn(let assertion) = answers.last else {
+        XCTFail("\(answers)")
+        return nil
+      }
+      return assertion.keys
+    }
+    let same = await signedIn(PRFRequest(values: PRFValues(first: one, second: two)))
+    XCTAssertEqual(same, keys)
+    let own = await signedIn(
+      PRFRequest(
+        values: PRFValues(first: one), byCredential: [registration.credentialId: PRFValues(first: two)]))
+    XCTAssertEqual(own, PRFValues(first: try XCTUnwrap(keys.second)))
+    let notAsked = await signedIn(nil)
+    XCTAssertNil(notAsked)
+  }
+
+  func testSaysThatKeysArePossible() async throws {
+    let asked = try await save(create(prf: PRFRequest()))
+    XCTAssertNotNil(asked.prf)
+    XCTAssertNil(asked.prf?.keys)
+    let notAsked = try await save(create(user: "ben", handle: "2"))
+    XCTAssertNil(notAsked.prf)
+  }
+
+  func testRefusesWebsitesWithoutAPublicDomain() async {
+    for website in ["nas.local", "localhost", "192.168.1.20", "abcdefghijklmnopabcdefghijklmnop"] {
+      let saving = await unlocked(create(website: website))
+      XCTAssertEqual(saving.step, .failed(.websiteRefused), website)
+      let signingIn = await unlocked(signIn(website: website))
+      XCTAssertEqual(signingIn.step, .failed(.none(website)), website)
+    }
+  }
+
   func testWrongPasswordCanBeTriedAgain() async {
     let model = model(create())
     await model.start()
@@ -109,7 +156,7 @@ final class ProviderModelTests: XCTestCase {
     XCTAssertEqual(item.name, "example.com")
     XCTAssertEqual(model.target, item.target)
     await model.save()
-    XCTAssertEqual(model.step, .replace(item.target))
+    XCTAssertEqual(model.step, .replace(item.target, losesData: true))
     XCTAssertEqual(answers, [])
 
     await model.save(replacing: true)

@@ -335,6 +335,7 @@ void main() {
     expect(passkey.readOnly, isTrue);
     expect(passkey.website, 'example.com');
     expect(passkey.passkeyAccount, 'sam · example.com');
+    expect(passkey.mayProtectData, isTrue);
     expect(
       DateTime.now().difference(passkey.passkeyCreatedAt!).inMinutes,
       0,

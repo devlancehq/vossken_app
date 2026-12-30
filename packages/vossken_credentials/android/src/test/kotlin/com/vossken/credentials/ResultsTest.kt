@@ -67,6 +67,12 @@ class ResultsTest {
     }
 
     @Test
+    fun `says when replacing a passkey can lose data`() {
+        assertEquals(false, Results.response(json("""{"status":"exists"}""")).losesData)
+        assertEquals(true, Results.response(json("""{"status":"exists","hasPrf":true}""")).losesData)
+    }
+
+    @Test
     fun `missing and wrong values are failures`() {
         assertFailsWith<CoreFailure> { Results.items(json("""{"status":"ok"}""")) }
         assertFailsWith<CoreFailure> { Results.response(json("""{"status":"ok"}""")) }

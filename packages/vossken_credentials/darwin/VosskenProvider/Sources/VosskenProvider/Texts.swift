@@ -77,8 +77,11 @@ enum Texts {
   static let searchMore = "Search to see more items"
 
   static let replaceTitle = "Replace the passkey?"
-  static func replaceText(_ website: String) -> String {
-    "This item already has a passkey for this account on \(website). If you replace it, the old one no longer works."
+  static func replaceText(_ website: String, losesData: Bool) -> String {
+    let text =
+      "This item already has a passkey for this account on \(website). If you replace it, the old one no longer works."
+    guard losesData else { return text }
+    return text + "\n\nIf \(website) uses the old one to encrypt your data, you can’t open that data any more."
   }
   static let replace = "Replace"
 
@@ -178,6 +181,11 @@ struct FailureText: Equatable {
       title: "This passkey can’t be saved",
       text: "\(website) asks for a kind of passkey that Vossken doesn’t support.")
   }
+
+  static let websiteRefused = FailureText(
+    title: "This passkey can’t be saved",
+    text:
+      "Vossken only saves passkeys for websites with a secure connection (https) and a public domain, like github.com. Local addresses and some browser extensions have none.")
 
   static var noVault: FailureText {
     FailureText(

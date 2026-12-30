@@ -117,7 +117,7 @@ void main() {
             'passkey',
             {'rpId': _part(value: 'example.com')},
             {
-              'info': {'createdAt': '2030-02-03T04:05:06Z'},
+              'info': {'createdAt': '2030-02-03T04:05:06Z', 'hasPrf': true},
               'readOnly': true,
             },
           ),
@@ -146,6 +146,8 @@ void main() {
       expect(app.appConfirmed, isTrue);
       expect(passkey.website, 'example.com');
       expect(passkey.passkeyCreatedAt, DateTime.utc(2030, 2, 3, 4, 5, 6));
+      expect(passkey.mayProtectData, isTrue);
+      expect(app.mayProtectData, isFalse);
       expect(unknown.kind, isNull);
       expect(unknown.unknown, isTrue);
     });

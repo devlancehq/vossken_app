@@ -44,6 +44,7 @@
 
     <string name="vossken_replace_title">Replace the passkey?</string>
     <string name="vossken_replace_text">This item already has a passkey for this account on %1$s. If you replace it, the old one no longer works.</string>
+    <string name="vossken_replace_data">If %1$s uses the old one to encrypt your data, you can’t open that data any more.</string>
     <string name="vossken_replace_action">Replace</string>
 
     <string name="vossken_choose_title">Choose a passkey</string>
@@ -106,6 +107,7 @@
     <string name="vossken_excluded_text">Your vault already holds a passkey for this account on %1$s.</string>
     <string name="vossken_not_supported_title">This passkey can’t be saved</string>
     <string name="vossken_not_supported_text">%1$s asks for a kind of passkey that Vossken doesn’t support.</string>
+    <string name="vossken_website_refused_text">Vossken only saves passkeys for websites with a secure connection (https) and a public domain, like github.com. Local addresses and some browser extensions have none.</string>
     <string name="vossken_no_secret_key_title">Open Vossken first</string>
     <string name="vossken_no_secret_key_text">This phone can’t read your Secret Key. Unlock your vault in Vossken once, then try again.</string>
     <string name="vossken_changed_title">The item changed</string>

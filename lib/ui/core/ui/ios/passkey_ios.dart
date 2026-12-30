@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../../../domain/models/item/item_field.dart';
 import '../../../../l10n/l10n.dart';
 import '../../field_values.dart';
+import '../../passkey_text.dart';
 import 'icon_list_tile_ios.dart';
 import 'read_only_field_ios.dart';
 
@@ -53,7 +54,7 @@ Future<bool> openPasskeyIos(
   return confirmFieldRemovalIos(
     context,
     title: l10n.passkeyDeleteTitle,
-    text: l10n.passkeyDeleteText(passkey.website),
+    text: passkey.deleteText(l10n),
     action: l10n.deleteAction,
   );
 }

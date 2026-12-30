@@ -18,7 +18,7 @@ Future<bool?> showDeleteDialogAndroid(BuildContext context, VaultItem item) {
           l10n.itemDeleteTitle(item.title(l10n)),
           textAlign: TextAlign.center,
         ),
-        content: Text(l10n.itemDeleteText(item.fields.length)),
+        content: Text(item.deleteText(l10n)),
         contentTextStyle: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),

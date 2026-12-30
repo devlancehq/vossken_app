@@ -12,7 +12,7 @@ Future<bool?> showDeleteDialogIos(BuildContext context, VaultItem item) {
       final l10n = context.l10n;
       return CupertinoAlertDialog(
         title: Text(l10n.itemDeleteTitle(item.title(l10n))),
-        content: Text(l10n.itemDeleteText(item.fields.length)),
+        content: Text(item.deleteText(l10n)),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(context).pop(false),

@@ -406,6 +406,11 @@
   "@itemDeleteText": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "itemDeletePasskeyText": "This includes a passkey. If {website} uses it to encrypt your data, you can’t open that data any more.",
+  "@itemDeletePasskeyText": {
+    "placeholders": { "website": { "type": "String", "example": "github.com" } }
+  },
+  "itemDeletePasskeysText": "This includes passkeys. If a website uses one to encrypt your data, you can’t open that data any more.",
   "itemEmpty": "This item has no fields.",
   "itemUnsupportedText": "This item was saved by a newer version of Vossken. Update the app to see what’s in it.",
   "itemFieldCount": "{count, plural, =0{No fields} =1{1 field} other{{count} fields}}",
@@ -622,6 +627,10 @@
   "passkeyDeleteTitle": "Delete this passkey?",
   "passkeyDeleteText": "You can no longer sign in to {website} with it, on any of your devices. Also remove it in your account settings there, or the site keeps offering a passkey that doesn’t work. Everything else in this item stays.",
   "@passkeyDeleteText": {
+    "placeholders": { "website": { "type": "String", "example": "github.com" } }
+  },
+  "passkeyDeleteKeyText": "You can no longer sign in to {website} with it, on any of your devices. If {website} uses it to encrypt your data, you can’t open that data any more.\n\nAlso remove it in your account settings there, or the site keeps offering a passkey that doesn’t work. Everything else in this item stays.",
+  "@passkeyDeleteKeyText": {
     "placeholders": { "website": { "type": "String", "example": "github.com" } }
   },
   "appLinkPackage": "Package (app ID)",

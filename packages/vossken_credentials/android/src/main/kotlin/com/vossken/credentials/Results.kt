@@ -69,7 +69,12 @@ internal object Results {
     class Passkeys(val status: Status, val passkeys: List<Passkey>)
 
     /** The answer for the website, if the status is ok. */
-    class Response(val status: Status, val json: String)
+    class Response(
+        val status: Status,
+        val json: String,
+        /** The passkey to replace may protect data, which can't be opened without it. */
+        val losesData: Boolean = false,
+    )
 
     enum class Gate { OFF, READY, PASSWORD }
 
@@ -154,7 +159,11 @@ internal object Results {
     fun response(data: Any?): Response = strict {
         val result = JsonObject.of(data)
         val status = Status.of(result.string("status"))
-        Response(status, if (status == Status.OK) result.string("responseJson") else "")
+        Response(
+            status,
+            if (status == Status.OK) result.string("responseJson") else "",
+            losesData = result.boolOr("hasPrf", false),
+        )
     }
 
     fun verified(data: Any?): Boolean = strict { JsonObject.of(data).bool("verified") }
