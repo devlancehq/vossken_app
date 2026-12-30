@@ -6,9 +6,6 @@ import SwiftUI
 /// the user picks Vossken in the system's sheet.
 open class ProviderViewController: ASCredentialProviderViewController {
   private var model: ProviderModel?
-  #if os(macOS)
-    private var nextHeight: CGFloat?
-  #endif
 
   open override func prepareCredentialList(
     for serviceIdentifiers: [ASCredentialServiceIdentifier],
@@ -191,17 +188,15 @@ open class ProviderViewController: ASCredentialProviderViewController {
     }
   #else
     open override func loadView() {
-      // The system opens the sheet at this size.
-      view = NSView(frame: NSRect(x: 0, y: 0, width: SheetView.width, height: 300))
+      // The sheet keeps this size. The system can lose its content for good when
+      // the size changes while it is open.
+      view = NSView(frame: NSRect(origin: .zero, size: SheetView.size))
       preferredContentSize = view.frame.size
     }
 
     func show(_ sheet: SheetView) {
       SheetFonts.register()
-      let child = NSHostingController(
-        rootView: sheet.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] in
-          self?.fit($0)
-        })
+      let child = NSHostingController(rootView: sheet)
       child.sizingOptions = []
       addChild(child)
       child.view.translatesAutoresizingMaskIntoConstraints = false
@@ -212,20 +207,6 @@ open class ProviderViewController: ASCredentialProviderViewController {
         child.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         child.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       ])
-    }
-
-    /// Asks for a window of this height. A change of size in the middle of a layout
-    /// can leave the sheet blank, so this waits for the layout and asks once.
-    private func fit(_ height: CGFloat) {
-      let isWaiting = nextHeight != nil
-      nextHeight = height
-      guard !isWaiting else { return }
-      DispatchQueue.main.async { [weak self] in
-        guard let self, let height = self.nextHeight else { return }
-        self.nextHeight = nil
-        guard height != self.preferredContentSize.height else { return }
-        self.preferredContentSize = NSSize(width: SheetView.width, height: height)
-      }
     }
 
     open override func viewDidDisappear() {

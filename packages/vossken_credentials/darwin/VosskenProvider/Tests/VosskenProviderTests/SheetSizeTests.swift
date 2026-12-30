@@ -5,72 +5,36 @@
   @testable import VosskenProvider
 
   @MainActor
-  private protocol SizedContent { var contentHeight: CGFloat { get } }
-
-  extension NSHostingController: SizedContent {
-    fileprivate var contentHeight: CGFloat {
-      sizeThatFits(in: NSSize(width: SheetView.width, height: 10_000)).height
-    }
-  }
-
-  @MainActor
   final class SheetSizeTests: XCTestCase {
-    func testWindowFollowsTheContent() async throws {
-      let (controller, window) = open()
+    /// The system's sheet can go blank when its size changes while it is open.
+    func testKeepsItsSizeInEveryStep() async throws {
+      let controller = ProviderViewController()
+      let window = NSWindow(contentViewController: controller)
+      window.isReleasedWhenClosed = false
       defer { window.close() }
-      let model = model()
-      controller.show(SheetView(model: model))
-
-      let working = try await height(of: controller)
-      await model.start()
-      let failed = try await height(of: controller)
-
-      XCTAssertNotEqual(working, failed)
-    }
-
-    func testAsksForTheSizeOnceAndAfterTheLayout() async throws {
-      let (controller, window) = open()
-      defer { window.close() }
-      let opened = controller.preferredContentSize
       var asked = 0
       let observation = controller.observe(\.preferredContentSize) { _, _ in asked += 1 }
       defer { observation.invalidate() }
 
-      controller.show(SheetView(model: model()))
-      window.layoutIfNeeded()
-      XCTAssertEqual(controller.preferredContentSize, opened)
-
-      _ = try await height(of: controller)
-      XCTAssertNotEqual(controller.preferredContentSize, opened)
-      XCTAssertEqual(asked, 1)
-    }
-
-    /// The controller owns the window, as in the system's sheet.
-    private func open() -> (ProviderViewController, NSWindow) {
-      let controller = ProviderViewController()
-      let window = NSWindow(contentViewController: controller)
-      window.isReleasedWhenClosed = false
-      return (controller, window)
-    }
-
-    /// Without a vault, the sheet goes from the progress to a failure.
-    private func model() -> ProviderModel {
-      ProviderModel(
+      // Without a vault, the sheet goes from the progress to a failure.
+      let model = ProviderModel(
         request: .signIn(SignInRequest(website: "example.com", clientDataHash: Data(), allowed: [])),
         core: nil, host: nil
       ) { _ in }
+      controller.show(SheetView(model: model))
+      try await assertSize(of: controller)
+      await model.start()
+      XCTAssertEqual(model.step, .failed(.failed))
+      try await assertSize(of: controller)
+
+      XCTAssertEqual(asked, 0)
     }
 
-    /// The height once it has settled. The window, its content and what the
-    /// system is asked for must agree.
-    private func height(of controller: ProviderViewController) async throws -> CGFloat {
+    private func assertSize(of controller: ProviderViewController) async throws {
       try await Task.sleep(for: .milliseconds(300))
-      let content = try XCTUnwrap(controller.children.first as? any SizedContent)
-      let height = content.contentHeight
-      XCTAssertGreaterThan(height, 0)
-      XCTAssertEqual(controller.view.frame.height, height, accuracy: 1)
-      XCTAssertEqual(controller.preferredContentSize.height, height, accuracy: 1)
-      return height
+      XCTAssertEqual(controller.view.frame.size, SheetView.size)
+      XCTAssertEqual(controller.preferredContentSize, SheetView.size)
+      XCTAssertEqual(controller.children.first?.view.frame.size, SheetView.size)
     }
   }
 #endif

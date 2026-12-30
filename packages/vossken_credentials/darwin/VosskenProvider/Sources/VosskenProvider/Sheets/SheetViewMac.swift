@@ -21,10 +21,9 @@
   }
 
   struct SheetView: View {
-    static let width: CGFloat = 440
+    static let size = CGSize(width: 440, height: 480)
 
     @ObservedObject var model: ProviderModel
-    @State private var contentHeight: CGFloat = 96
 
     var body: some View {
       VStack(spacing: 0) {
@@ -41,9 +40,8 @@
         }
         .padding(.horizontal, 24).padding(.top, 20)
         content
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-          .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 24)
-          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.top, 20)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         Rectangle().fill(SheetColors.border).frame(height: 1)
         HStack(spacing: 8) {
           Spacer()
@@ -52,8 +50,7 @@
         .padding(.horizontal, 24).padding(.vertical, 14)
         .background(SheetColors.footer)
       }
-      .frame(width: Self.width)
-      .fixedSize(horizontal: false, vertical: true)
+      .frame(width: Self.size.width, height: Self.size.height)
       .foregroundStyle(SheetColors.text)
       .background(SheetColors.background)
       .tint(SheetColors.primary)
@@ -61,18 +58,20 @@
 
     @ViewBuilder private var content: some View {
       switch model.step {
-      // As high as the step before, so that the window doesn't jump.
-      case .working: ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: contentHeight)
-      case .unlock: UnlockView(model: model)
+      case .working: ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .unlock: Scrolling { UnlockView(model: model) }
       case .save: SaveView(model: model)
       case .choose(let passkeys): ChooseView(model: model, passkeys: passkeys)
       case .replace(_, let losesData):
-        Header(title: Texts.replaceTitle, text: Texts.replaceText(model.website, losesData: losesData))
+        Scrolling {
+          Header(title: Texts.replaceTitle, text: Texts.replaceText(model.website, losesData: losesData))
+        }
       case .fill: FillView(model: model)
-      case .confirmFill(let item): Header(title: Texts.confirmTitle(item), text: Texts.confirmText(item))
+      case .confirmFill(let item):
+        Scrolling { Header(title: Texts.confirmTitle(item), text: Texts.confirmText(item)) }
       // The system can only save logins on the iPhone.
       case .saveLogin, .updateLogin, .loginExists: EmptyView()
-      case .failed(let failure): Header(title: failure.title, text: failure.text)
+      case .failed(let failure): Scrolling { Header(title: failure.title, text: failure.text) }
       }
     }
 
@@ -106,6 +105,20 @@
             .keyboardShortcut(.defaultAction)
         }
       }
+    }
+  }
+
+  /// The part of a step that scrolls if it is too long for the sheet.
+  private struct Scrolling<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+      ScrollView {
+        content
+          .padding(.horizontal, 24).padding(.bottom, 24)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .scrollBounceBehavior(.basedOnSize)
     }
   }
 
@@ -281,23 +294,14 @@
     }
   }
 
-  /// Rows in one bordered group. Scrolls when there are many.
+  /// Rows in one bordered group.
   private struct Rows<Content: View>: View {
-    let count: Int
     @ViewBuilder let content: Content
 
-    private static var visible: Int { 5 }
-
     var body: some View {
-      Group {
-        if count > Self.visible {
-          ScrollView { LazyVStack(spacing: 0) { content } }.frame(height: 52 * (CGFloat(Self.visible) + 0.5))
-        } else {
-          VStack(spacing: 0) { content }
-        }
-      }
-      .clipShape(.rect(cornerRadius: 8))
-      .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(SheetColors.border) }
+      VStack(spacing: 0) { content }
+        .clipShape(.rect(cornerRadius: 8))
+        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(SheetColors.border) }
     }
   }
 
@@ -305,13 +309,27 @@
     @ObservedObject var model: ProviderModel
     @FocusState private var isSearchFocused: Bool
 
+    private static let search = "search"
+
     var body: some View {
       let showsOther = !model.isSearching && !model.others.isEmpty
       VStack(alignment: .leading, spacing: 16) {
-        Header(title: Texts.saveTitle, text: model.saveLine)
+        Header(title: Texts.saveTitle, text: model.saveLine).padding(.horizontal, 24)
+        ScrollViewReader { scroll in
+          Scrolling { choices(showsOther: showsOther) }
+            // Room for the results below the field.
+            .onChange(of: model.isSearching) { _, isSearching in
+              if isSearching { scroll.scrollTo(Self.search, anchor: .top) }
+            }
+        }
+      }
+    }
+
+    private func choices(showsOther: Bool) -> some View {
+      VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
           Text(Texts.saveTo).font(.geist(14, "Medium"))
-          Rows(count: model.suggested.count + (showsOther ? 2 : 1)) {
+          Rows {
             ForEach(model.suggested) { row($0, suggested: true) }
             Row(
               circle: .icon("plus"), text: RowText(title: Texts.newItem, line: Texts.newItemText(model.website)),
@@ -336,10 +354,11 @@
             if found.items.isEmpty {
               caption(Texts.searchNone)
             } else {
-              Rows(count: found.items.count) { ForEach(found.items) { row($0) } }
+              Rows { ForEach(found.items) { row($0) } }
             }
             if found.more { caption(Texts.searchMore) }
           }
+          .id(Self.search)
         }
         caption(Texts.saveNote)
       }
@@ -366,28 +385,38 @@
 
     var body: some View {
       VStack(alignment: .leading, spacing: 16) {
-        if let empty = model.emptyFill, !showsAll || !model.hasItemsToFill {
-          Header(title: empty.title, text: empty.text)
-        } else {
-          Header(title: model.fillTitle, text: Texts.fillText(model.website))
+        Group {
+          if let empty = model.emptyFill, !showsAll || !model.hasItemsToFill {
+            Header(title: empty.title, text: empty.text)
+          } else {
+            Header(title: model.fillTitle, text: Texts.fillText(model.website))
+          }
         }
+        .padding(.horizontal, 24)
         if model.hasItemsToFill {
           TextField("", text: $model.query, prompt: Text(Texts.searchAll))
             .accessibilityLabel(Texts.searchAll)
             .focused($isSearchFocused)
             .modifier(FieldBox(isFocused: isSearchFocused))
+            .padding(.horizontal, 24)
         }
+        Scrolling { choices }
+      }
+    }
+
+    private var choices: some View {
+      VStack(alignment: .leading, spacing: 16) {
         if showsAll {
           let found = model.foundToFill
           if found.items.isEmpty {
             if model.hasItemsToFill { caption(Texts.searchNone) }
           } else {
-            Rows(count: found.items.count) { ForEach(found.items) { row($0) } }
+            Rows { ForEach(found.items) { row($0) } }
           }
           if found.more { caption(Texts.searchMore) }
         } else {
           if !model.passkeys.isEmpty {
-            group(Texts.passkeys, count: model.passkeys.count) {
+            group(Texts.passkeys) {
               ForEach(model.passkeys) { passkey in
                 Row(circle: .icon("person.badge.key"), text: RowText(passkey)) {
                   Task { await model.sign(with: passkey) }
@@ -396,7 +425,7 @@
             }
           }
           if !model.suggested.isEmpty {
-            group(model.wantsCode ? Texts.codes : Texts.logins, count: model.suggested.count) {
+            group(model.wantsCode ? Texts.codes : Texts.logins) {
               ForEach(model.suggested) { row($0) }
             }
           }
@@ -405,10 +434,10 @@
       }
     }
 
-    private func group(_ title: String, count: Int, @ViewBuilder rows: () -> some View) -> some View {
+    private func group(_ title: String, @ViewBuilder rows: () -> some View) -> some View {
       VStack(alignment: .leading, spacing: 8) {
         Text(title).font(.geist(14, "Medium"))
-        Rows(count: count, content: rows)
+        Rows(content: rows)
       }
     }
 
@@ -428,11 +457,13 @@
 
     var body: some View {
       VStack(alignment: .leading, spacing: 16) {
-        Header(title: Texts.chooseTitle, text: Texts.chooseText(model.website))
-        Rows(count: passkeys.count) {
-          ForEach(passkeys) { passkey in
-            Row(circle: .item(passkey.itemName), text: RowText(passkey)) {
-              Task { await model.sign(with: passkey) }
+        Header(title: Texts.chooseTitle, text: Texts.chooseText(model.website)).padding(.horizontal, 24)
+        Scrolling {
+          Rows {
+            ForEach(passkeys) { passkey in
+              Row(circle: .item(passkey.itemName), text: RowText(passkey)) {
+                Task { await model.sign(with: passkey) }
+              }
             }
           }
         }
